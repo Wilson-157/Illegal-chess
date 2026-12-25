@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <meta name="description" content="ILLEGAL CHESS — Break every rule.">
+  <title>ILLEGAL CHESS</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" data-screen="home"><span class="brand-mark">♟</span> ILLEGAL <span>CHESS</span></a>
+    <nav>
+      <button class="nav-link active" data-screen="home">Home</button>
+      <button class="nav-link" data-screen="bosses">Bosses</button>
+      <button class="nav-link" data-screen="spin">Daily Spin</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="screen active">
+      <div class="hero">
+        <div class="eyebrow"><span class="pulse"></span> THE RULES ARE OPTIONAL</div>
+        <h1>ILLEGAL<br><span>CHESS.</span></h1>
+        <p class="hero-copy">A normal chess game? Absolutely not.<br>Break the rules. Outsmart the bosses. Cause chaos.</p>
+        <div class="hero-actions">
+          <button class="button primary" id="play-button">PLAY NOW <span>→</span></button>
+          <button class="button secondary" data-screen="bosses">MEET THE BOSSES</button>
+        </div>
+        <div class="hero-stats">
+          <div><strong>100</strong><span>LEVELS</span></div>
+          <div><strong>7</strong><span>BOSSES</span></div>
+          <div><strong>∞</strong><span>CHAOS</span></div>
+        </div>
+      </div>
+      <div class="feature-panel">
+        <div class="panel-glow"></div>
+        <div class="panel-top"><span>⚠ CHAOS DETECTED</span><span class="live-dot">● LIVE</span></div>
+        <div class="mini-board" aria-label="Decorative chess board">
+          <span>♜</span><span>♞</span><span>♝</span><span>♛</span>
+          <span>♟</span><span class="empty"></span><span>♟</span><span>♟</span>
+          <span class="empty"></span><span>♟</span><span class="empty"></span><span class="empty"></span>
+          <span>♙</span><span class="empty"></span><span>♙</span><span>♙</span>
+          <span class="empty"></span><span>♙</span><span class="empty"></span><span class="empty"></span>
+          <span>♖</span><span>♘</span><span>♗</span><span>♕</span>
+        </div>
+        <div class="panel-caption"><strong>THIS IS NOT A STANDARD CHESS MATCH.</strong><span>Expect the unexpected.</span></div>
+      </div>
+    </section>
+
+    <section id="levels" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">CHOOSE YOUR CHALLENGE</div>
+        <h2>LEVEL SELECT</h2>
+        <p>Defeat the bosses. Unlock their exclusive cheats.</p>
+      </div>
+      <div class="level-grid" id="level-grid"></div>
+      <button class="button secondary back-home" data-screen="home">← BACK</button>
+    </section>
+
+    <section id="bosses" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">THEY ARE NOT PLAYING FAIR</div>
+        <h2>THE BOSS ROSTER</h2>
+        <p>Every boss has an exclusive reward.</p>
+      </div>
+      <div class="boss-grid" id="boss-grid"></div>
+    </section>
+
+    <section id="spin" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">YOUR DAILY DOSE OF CHAOS</div>
+        <h2>DAILY SPIN</h2>
+        <p>One spin every 24 hours. What will you get?</p>
+      </div>
+      <div class="spin-card">
+        <div class="spin-orb" id="spin-orb">?</div>
+        <div class="spin-result" id="spin-result">READY WHEN YOU ARE.</div>
+        <button class="button primary" id="spin-button">SPIN THE WHEEL</button>
+        <p class="fine-print">Demo spin for now. Daily cooldown and account saving will be added later.</p>
+      </div>
+      <div class="odds">
+        <div><span>👑 Laser Queen</span><strong>1%</strong></div>
+        <div><span>🦘 Double Jump</span><strong>5%</strong></div>
+        <div><span>🪙 100 Coins</span><strong>50%</strong></div>
+        <div><span>🪙 200 Coins</span><strong>40%</strong></div>
+        <div><span>🌟 Legendary Random Cheat</span><strong>0.1%</strong></div>
+        <div><span>🎁 Other rewards</span><strong>3.9%</strong></div>
+      </div>
+    </section>
+
+    <section id="coming-soon" class="screen">
+      <div class="coming-card">
+        <div class="eyebrow">BOSS CHALLENGE</div>
+        <h2 id="challenge-title">COMING SOON</h2>
+        <p id="challenge-copy">This boss battle is being prepared.</p>
+        <button class="button secondary" data-screen="levels">← LEVEL SELECT</button>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>ILLEGAL CHESS</span><span>BREAK EVERY RULE. ♟</span></footer>
+</body>
+</html>
