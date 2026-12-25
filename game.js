@@ -1,6 +1,6 @@
 const bosses = [
-  {level:1,name:"GothamChess",icon:"♛",description:"The blunder commentator. He has a lot to say about your moves.",reward:"Queen Spawner"},
-  {level:2,name:"Geo",icon:"🔷",description:"The Geometry Dash cube. Watch out for the obstacles.",reward:"Block Placer · 5 uses per match"},
+  {level:1,name:"GothamChess",icon:"♛",description:"A fair-playing blunder commentator. He never cheats — the player does.",reward:"Queen Spawner"},
+  {level:2,name:"Geo",icon:"🔷",description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer · 5 uses per match"},
   {level:3,name:"Gemini",icon:"♜",description:"A tricky opponent with a surprise up its sleeve.",reward:"Gun"},
   {level:4,name:"ChatGPT",icon:"🤖",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS"},
   {level:5,name:"Mittens",icon:"🐈",description:"No cheats. Just terrifying chess strength.",reward:"Body Swap"},
