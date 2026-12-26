@@ -24,7 +24,7 @@
   const avatarMessage = document.getElementById("avatar-message");
   const changeAvatarButton = document.getElementById("change-avatar-button");
   const removeAvatarButton = document.getElementById("remove-avatar-button");
-  const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+  const MAX_AVATAR_BYTES = 20 * 1024 * 1024;
   const AVATAR_MIME_TYPES = new Set([
     "image/jpeg", "image/png", "image/gif", "image/webp",
     "image/avif", "image/bmp", "image/svg+xml", "image/x-icon", "image/vnd.microsoft.icon"
@@ -121,7 +121,7 @@
         return;
       }
       if (file.size > MAX_AVATAR_BYTES) {
-        avatarStatus("That image is too large. Choose a file under 5 MB.");
+        avatarStatus("That image is too large. Choose a file under 20 MB.");
         avatarInput.value = "";
         return;
       }
