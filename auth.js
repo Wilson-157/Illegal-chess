@@ -126,7 +126,7 @@
     }
     publicProfiles = Array.isArray(data) ? data : [];
     profilesStatus.textContent = publicProfiles.length
-      ? publicProfiles.length + (publicProfiles.length === 100 ? "+ public players" : " public player" + (publicProfiles.length === 1 ? "" : "s"))
+      ? (publicProfiles.length === 100 ? "Showing up to 100 public players" : publicProfiles.length + " public player" + (publicProfiles.length === 1 ? "" : "s"))
       : "No public profiles yet.";
     renderPublicProfiles();
     if (profilesRefresh) profilesRefresh.disabled = false;
