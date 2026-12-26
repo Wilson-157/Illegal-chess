@@ -18,6 +18,11 @@
   const signOutButton = document.getElementById("google-signout");
   const saveNameButton = document.getElementById("save-display-name");
   const nameInput = document.getElementById("account-display-name");
+  const profilesGrid = document.getElementById("profiles-grid");
+  const profilesStatus = document.getElementById("profiles-status");
+  const profilesSearch = document.getElementById("profiles-search");
+  const profilesRefresh = document.getElementById("profiles-refresh");
+  let publicProfiles = [];
 
   if (!window.supabase || !window.supabase.createClient) {
     if (authMessage) authMessage.textContent = "Account service did not load. Refresh the page and try again.";
@@ -70,6 +75,69 @@
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
     message(profileMessage, "Profile synced successfully.");
   }
+
+  function renderPublicProfiles() {
+    if (!profilesGrid) return;
+    const query = (profilesSearch?.value || "").trim().toLowerCase();
+    const matches = publicProfiles.filter(profile =>
+      String(profile.display_name || "").toLowerCase().includes(query) ||
+      String(profile.player_id || "").toLowerCase().includes(query)
+    );
+    profilesGrid.replaceChildren();
+    if (!matches.length) {
+      const empty = document.createElement("div");
+      empty.className = "profiles-empty";
+      empty.textContent = query ? "No players match that search." : "No player profiles yet. Be the first to join!";
+      profilesGrid.appendChild(empty);
+      return;
+    }
+    matches.forEach(profile => {
+      const card = document.createElement("article");
+      card.className = "profile-player-card";
+      const avatar = document.createElement("div");
+      avatar.className = "profile-player-avatar";
+      avatar.textContent = (profile.display_name || "P").trim().charAt(0).toUpperCase() || "P";
+      const details = document.createElement("div");
+      details.className = "profile-player-details";
+      const name = document.createElement("h3");
+      name.textContent = profile.display_name || "Player";
+      const id = document.createElement("p");
+      id.className = "profile-player-id";
+      id.textContent = profile.player_id || "ID unavailable";
+      const level = document.createElement("span");
+      level.className = "profile-level";
+      level.textContent = "♛ BOSS LEVEL " + String(profile.boss_level || 1);
+      details.append(name, id, level);
+      card.append(avatar, details);
+      profilesGrid.appendChild(card);
+    });
+  }
+
+  async function loadPublicProfiles() {
+    if (!profilesGrid || !profilesStatus) return;
+    profilesStatus.textContent = "Loading player directory…";
+    if (profilesRefresh) profilesRefresh.disabled = true;
+    const { data, error } = await client.rpc("list_public_profiles");
+    if (error) {
+      profilesStatus.textContent = "Could not load profiles. Please try again.";
+      profilesGrid.replaceChildren();
+      if (profilesRefresh) profilesRefresh.disabled = false;
+      return;
+    }
+    publicProfiles = Array.isArray(data) ? data : [];
+    profilesStatus.textContent = publicProfiles.length
+      ? publicProfiles.length + (publicProfiles.length === 100 ? "+ public players" : " public player" + (publicProfiles.length === 1 ? "" : "s"))
+      : "No public profiles yet.";
+    renderPublicProfiles();
+    if (profilesRefresh) profilesRefresh.disabled = false;
+  }
+
+  if (profilesSearch) profilesSearch.addEventListener("input", renderPublicProfiles);
+  if (profilesRefresh) profilesRefresh.addEventListener("click", loadPublicProfiles);
+  document.querySelectorAll('[data-screen="profiles"]').forEach(button =>
+    button.addEventListener("click", loadPublicProfiles)
+  );
+  loadPublicProfiles();
 
   function validatePassword(password) {
     return password.length >= 8 &&
