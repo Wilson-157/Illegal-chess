@@ -194,6 +194,22 @@
           <p class="account-message" id="auth-message" role="status">Create an account or log in with your email and password.</p>
         </div>
         <div id="account-signed-in" hidden>
+          <div class="avatar-editor">
+            <div class="avatar-preview" id="account-avatar-preview">
+              <img id="account-avatar-image" alt="Your profile avatar" hidden>
+              <span id="account-avatar-fallback">P</span>
+            </div>
+            <div class="avatar-editor-actions">
+              <strong>PROFILE AVATAR</strong>
+              <p>GIFs stay animated. Maximum file size: 5 MB.</p>
+              <input id="avatar-file-input" type="file" accept="image/*" hidden>
+              <div class="avatar-buttons">
+                <button class="button secondary" id="change-avatar-button" type="button">CHANGE PHOTO</button>
+                <button class="button secondary" id="remove-avatar-button" type="button" hidden>REMOVE</button>
+              </div>
+              <p class="avatar-message" id="avatar-message" role="status"></p>
+            </div>
+          </div>
           <div class="account-welcome">
             <span class="account-label">SIGNED IN AS</span>
             <strong id="account-email">Player</strong>
