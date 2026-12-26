@@ -7,7 +7,8 @@
   <meta name="description" content="ILLEGAL CHESS — Break every rule.">
   <title>ILLEGAL CHESS</title>
   <link rel="stylesheet" href="style.css?v=chatgpt-black-white1">
-  <script src="game.js?v=chatgpt-black-white1" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
+  <script src="game.js?v=playable-chess-v1" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -98,6 +99,45 @@
         <div><span>🌟 Legendary Random Cheat</span><strong>0.1%</strong></div>
         <div><span>🎁 Other rewards</span><strong>3.9%</strong></div>
       </div>
+    </section>
+
+
+    <section id="game" class="screen">
+      <div class="section-heading game-heading">
+        <div class="eyebrow">BOSS BATTLE</div>
+        <h2 id="game-title">CHESS MATCH</h2>
+        <p id="game-subtitle">Make your move.</p>
+      </div>
+      <div class="game-layout">
+        <div class="board-wrap">
+          <div class="board-coordinates top-coordinates"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+          <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
+          <div class="board-coordinates bottom-coordinates"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+        </div>
+        <aside class="game-sidebar">
+          <div class="game-status-card">
+            <span class="game-label">MATCH STATUS</span>
+            <strong id="game-status">White to move</strong>
+            <span id="game-turn">YOUR TURN</span>
+          </div>
+          <div class="promotion-panel" id="promotion-panel" hidden>
+            <span class="game-label">PROMOTE PAWN</span>
+            <div id="promotion-options" class="promotion-options"></div>
+          </div>
+          <div class="move-history-card">
+            <div class="history-heading"><span class="game-label">MOVE HISTORY</span><button id="clear-selection" class="text-button" type="button">CLEAR</button></div>
+            <ol id="move-history" class="move-history"></ol>
+          </div>
+          <div class="game-controls">
+            <button class="button secondary" id="undo-move" type="button">↶ UNDO</button>
+            <button class="button secondary" id="restart-game" type="button">↻ RESTART</button>
+            <button class="button secondary" id="flip-board" type="button">⇅ FLIP</button>
+            <button class="button secondary" id="toggle-mode" type="button">2 PLAYERS</button>
+          </div>
+          <button class="button secondary game-exit" id="exit-game" type="button">← BOSS SELECT</button>
+        </aside>
+      </div>
+      <p class="game-footnote">Chess.com Neo piece artwork · Standard chess rules in this first playable build.</p>
     </section>
 
     <section id="coming-soon" class="screen">
