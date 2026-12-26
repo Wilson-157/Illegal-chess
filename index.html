@@ -175,10 +175,11 @@
       <div class="section-heading">
         <div class="eyebrow">PLAYER PROFILE</div>
         <h2>YOUR ACCOUNT</h2>
-        <p>Sign in with Google to keep your player profile available across devices.</p>
+        <p id="account-heading-copy">Create an account to keep your player profile available across devices.</p>
       </div>
       <div class="account-card">
         <div id="account-signed-out">
+          <h3 class="account-form-title" id="auth-form-title">CREATE YOUR ACCOUNT</h3>
           <button class="button primary account-google-button" id="google-signin" type="button">CONTINUE WITH GOOGLE</button>
           <div class="account-divider"><span>OR USE EMAIL</span></div>
           <form id="email-auth-form" class="email-auth-form">
@@ -188,38 +189,24 @@
             <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
             <div class="email-auth-actions">
               <button class="button primary" id="email-signup" type="button">CREATE ACCOUNT</button>
-              <button class="button secondary" id="email-login" type="submit">LOG IN</button>
+              <button class="button primary" id="email-login" type="submit" hidden>LOG IN</button>
             </div>
           </form>
-          <p class="account-message" id="auth-message" role="status">Create an account or log in with your email and password.</p>
+          <p class="account-message" id="auth-message" role="status">Create your account with Google or email.</p>
+          <p class="account-switch-prompt" id="account-switch-prompt">Already a member? <button class="account-text-link" id="switch-to-login" type="button">Log in here</button></p>
         </div>
         <div id="account-signed-in" hidden>
-          <div class="avatar-editor">
-            <div class="avatar-preview" id="account-avatar-preview">
-              <img id="account-avatar-image" alt="Your profile avatar" hidden>
-              <span id="account-avatar-fallback">P</span>
+          <div class="account-summary">
+            <div class="account-summary-avatar" id="account-summary-avatar">
+              <img id="account-summary-avatar-image" alt="" hidden>
+              <span id="account-summary-avatar-fallback">P</span>
             </div>
-            <div class="avatar-editor-actions">
-              <strong>PROFILE AVATAR</strong>
-              <p>GIFs stay animated. Maximum file size: 5 MB.</p>
-              <input id="avatar-file-input" type="file" accept="image/*" hidden>
-              <div class="avatar-buttons">
-                <button class="button secondary" id="change-avatar-button" type="button">CHANGE PHOTO</button>
-                <button class="button secondary" id="remove-avatar-button" type="button" hidden>REMOVE</button>
-              </div>
-              <p class="avatar-message" id="avatar-message" role="status"></p>
+            <div class="account-summary-identity">
+              <span class="account-label">PLAYER ACCOUNT</span>
+              <strong id="account-summary-name">Player</strong>
+              <span id="account-email">Player</span>
             </div>
           </div>
-          <div class="account-welcome">
-            <span class="account-label">SIGNED IN AS</span>
-            <strong id="account-email">Player</strong>
-          </div>
-          <label class="account-label" for="account-display-name">DISPLAY NAME</label>
-          <div class="account-name-row">
-            <input id="account-display-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your display name">
-            <button class="button secondary" id="save-display-name" type="button">SAVE</button>
-          </div>
-          <p class="account-message" id="profile-message" role="status"></p>
           <div class="account-stats">
             <div><span class="account-label">PLAYER ID</span><strong id="account-player-id">—</strong></div>
             <div><span class="account-label">COINS</span><strong id="account-coins">0</strong></div>
@@ -229,7 +216,38 @@
             <span class="account-label">UNLOCKED CHEATS</span>
             <p id="account-unlocked-cheats">None yet</p>
           </div>
-          <button class="button secondary account-signout" id="google-signout" type="button">SIGN OUT</button>
+          <div class="account-main-actions">
+            <button class="button primary" id="edit-account-button" type="button">EDIT ACCOUNT</button>
+            <button class="button secondary" id="google-signout" type="button">SIGN OUT</button>
+          </div>
+          <div id="account-edit-panel" hidden>
+            <div class="account-edit-heading">
+              <h3>EDIT PROFILE</h3>
+              <button class="account-text-link" id="cancel-account-edit" type="button">CANCEL</button>
+            </div>
+            <div class="avatar-editor">
+              <div class="avatar-preview" id="account-avatar-preview">
+                <img id="account-avatar-image" alt="Your profile avatar" hidden>
+                <span id="account-avatar-fallback">P</span>
+              </div>
+              <div class="avatar-editor-actions">
+                <strong>PROFILE AVATAR</strong>
+                <p>GIFs stay animated. Maximum file size: 20 MB.</p>
+                <input id="avatar-file-input" type="file" accept="image/*" hidden>
+                <div class="avatar-buttons">
+                  <button class="button secondary" id="change-avatar-button" type="button">CHANGE PHOTO</button>
+                  <button class="button secondary" id="remove-avatar-button" type="button" hidden>REMOVE</button>
+                </div>
+                <p class="avatar-message" id="avatar-message" role="status"></p>
+              </div>
+            </div>
+            <label class="account-label" for="account-display-name">DISPLAY NAME</label>
+            <div class="account-name-row">
+              <input id="account-display-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your display name">
+              <button class="button secondary" id="save-display-name" type="button">SAVE</button>
+            </div>
+            <p class="account-message" id="profile-message" role="status"></p>
+          </div>
         </div>
       </div>
     </section>
