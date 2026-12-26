@@ -151,3 +151,15 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .account-cheats p{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .account-signout{display:block;width:100%;margin-top:20px}
 @media(max-width:480px){.account-card{padding:18px 14px}.account-stats{gap:6px}.account-stats>div{padding:11px 7px}.account-stats strong{font-size:12px}.account-name-row{flex-wrap:wrap}.account-name-row input{flex-basis:100%}.account-name-row .button{width:100%}}
+
+
+/* Email account sign-in */
+.account-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:#7f89a8;font:700 9px Orbitron,sans-serif;letter-spacing:1.5px}
+.account-divider:before,.account-divider:after{content:"";height:1px;flex:1;background:#ffffff18}
+.email-auth-form{display:flex;flex-direction:column;gap:9px}
+.email-auth-form input{width:100%;padding:13px 14px;margin:0 0 7px;border:1px solid var(--line);border-radius:9px;background:#090e1d;color:var(--text);font:500 13px Inter,Arial,sans-serif;outline:none}
+.email-auth-form input:focus{border-color:var(--purple);box-shadow:0 0 0 2px #9b7bff22}
+.email-auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:5px}
+.email-auth-actions .button{padding:13px 8px}
+.email-auth-actions .button:disabled{opacity:.55;cursor:wait;transform:none}
+@media(max-width:380px){.email-auth-actions{grid-template-columns:1fr}}
