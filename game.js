@@ -23,6 +23,9 @@ const teamBoss = {
 };
 
 function bossPortrait(boss, className="boss-portrait"){
+  if(boss.name==="ChatGPT" && boss.sprite){
+    return '<span class="'+className+' chatgpt-portrait"><img src="'+boss.sprite+'" alt="Official OpenAI logo" loading="eager" referrerpolicy="no-referrer"></span>';
+  }
   return boss.sprite
     ? '<img class="'+className+(boss.name==="Geo"?" geo-portrait":"")+'" src="'+boss.sprite+'" alt="'+boss.name+' original boss portrait" loading="eager" referrerpolicy="no-referrer">'
     : '<span class="boss-icon">'+boss.icon+'</span>';
