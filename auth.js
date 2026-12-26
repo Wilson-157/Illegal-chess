@@ -18,6 +18,17 @@
   const signOutButton = document.getElementById("google-signout");
   const saveNameButton = document.getElementById("save-display-name");
   const nameInput = document.getElementById("account-display-name");
+  const avatarInput = document.getElementById("avatar-file-input");
+  const avatarImage = document.getElementById("account-avatar-image");
+  const avatarFallback = document.getElementById("account-avatar-fallback");
+  const avatarMessage = document.getElementById("avatar-message");
+  const changeAvatarButton = document.getElementById("change-avatar-button");
+  const removeAvatarButton = document.getElementById("remove-avatar-button");
+  const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+  const AVATAR_MIME_TYPES = new Set([
+    "image/jpeg", "image/png", "image/gif", "image/webp",
+    "image/avif", "image/bmp", "image/svg+xml", "image/x-icon", "image/vnd.microsoft.icon"
+  ]);
   const profilesGrid = document.getElementById("profiles-grid");
   const profilesStatus = document.getElementById("profiles-status");
   const profilesSearch = document.getElementById("profiles-search");
@@ -59,7 +70,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,avatar_url")
       .eq("user_id", user.id)
       .single();
 
@@ -69,12 +80,117 @@
     }
 
     nameInput.value = data.display_name || "Player";
+    setAvatar(data.avatar_url, data.display_name || "Player");
     document.getElementById("account-player-id").textContent = data.player_id;
     document.getElementById("account-coins").textContent = Number(data.coins || 0).toLocaleString();
     document.getElementById("account-boss-level").textContent = String(data.boss_level || 1);
     const cheats = Array.isArray(data.unlocked_cheats) ? data.unlocked_cheats : [];
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
     message(profileMessage, "Profile synced successfully.");
+  }
+
+
+  function setAvatar(url, displayName) {
+    if (!avatarImage || !avatarFallback) return;
+    if (url) {
+      avatarImage.src = url;
+      avatarImage.hidden = false;
+      avatarFallback.hidden = true;
+      if (removeAvatarButton) removeAvatarButton.hidden = false;
+    } else {
+      avatarImage.removeAttribute("src");
+      avatarImage.hidden = true;
+      avatarFallback.hidden = false;
+      avatarFallback.textContent = (displayName || "P").trim().charAt(0).toUpperCase() || "P";
+      if (removeAvatarButton) removeAvatarButton.hidden = true;
+    }
+  }
+
+  function avatarStatus(text) {
+    if (avatarMessage) avatarMessage.textContent = text || "";
+  }
+
+  if (changeAvatarButton && avatarInput) {
+    changeAvatarButton.addEventListener("click", () => avatarInput.click());
+    avatarInput.addEventListener("change", async () => {
+      const file = avatarInput.files && avatarInput.files[0];
+      if (!file || !currentUser) return;
+      if (!AVATAR_MIME_TYPES.has(file.type)) {
+        avatarStatus("Unsupported image format. Try PNG, JPG, GIF, WebP, AVIF, BMP or SVG.");
+        avatarInput.value = "";
+        return;
+      }
+      if (file.size > MAX_AVATAR_BYTES) {
+        avatarStatus("That image is too large. Choose a file under 5 MB.");
+        avatarInput.value = "";
+        return;
+      }
+      if (file.size === 0) {
+        avatarStatus("That file is empty. Choose another image.");
+        avatarInput.value = "";
+        return;
+      }
+      changeAvatarButton.disabled = true;
+      if (removeAvatarButton) removeAvatarButton.disabled = true;
+      avatarStatus("Uploading avatar…");
+      try {
+        const path = currentUser.id + "/avatar";
+        const { error: uploadError } = await client.storage
+          .from("player-avatars")
+          .upload(path, file, {
+            upsert: true,
+            contentType: file.type,
+            cacheControl: "3600"
+          });
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = client.storage
+          .from("player-avatars")
+          .getPublicUrl(path);
+        const avatarUrl = publicData.publicUrl + "?v=" + Date.now();
+        const { error: updateError } = await client
+          .from("player_profiles")
+          .update({ avatar_url: avatarUrl })
+          .eq("user_id", currentUser.id);
+        if (updateError) throw updateError;
+
+        setAvatar(avatarUrl, nameInput.value || "Player");
+        avatarStatus("Avatar updated!");
+        loadPublicProfiles();
+      } catch (error) {
+        avatarStatus("Could not upload avatar: " + (error.message || "Please try again."));
+      } finally {
+        changeAvatarButton.disabled = false;
+        if (removeAvatarButton) removeAvatarButton.disabled = false;
+        avatarInput.value = "";
+      }
+    });
+  }
+
+  if (removeAvatarButton) {
+    removeAvatarButton.addEventListener("click", async () => {
+      if (!currentUser) return;
+      removeAvatarButton.disabled = true;
+      avatarStatus("Removing avatar…");
+      try {
+        const { error } = await client.storage
+          .from("player-avatars")
+          .remove([currentUser.id + "/avatar"]);
+        if (error) throw error;
+        const { error: updateError } = await client
+          .from("player_profiles")
+          .update({ avatar_url: null })
+          .eq("user_id", currentUser.id);
+        if (updateError) throw updateError;
+        setAvatar(null, nameInput.value || "Player");
+        avatarStatus("Avatar removed.");
+        loadPublicProfiles();
+      } catch (error) {
+        avatarStatus("Could not remove avatar: " + (error.message || "Please try again."));
+      } finally {
+        removeAvatarButton.disabled = false;
+      }
+    });
   }
 
   function renderPublicProfiles() {
@@ -97,7 +213,19 @@
       card.className = "profile-player-card";
       const avatar = document.createElement("div");
       avatar.className = "profile-player-avatar";
-      avatar.textContent = (profile.display_name || "P").trim().charAt(0).toUpperCase() || "P";
+      if (profile.avatar_url) {
+        const image = document.createElement("img");
+        image.src = profile.avatar_url;
+        image.alt = "";
+        image.loading = "lazy";
+        image.onerror = () => {
+          image.remove();
+          avatar.textContent = (profile.display_name || "P").trim().charAt(0).toUpperCase() || "P";
+        };
+        avatar.appendChild(image);
+      } else {
+        avatar.textContent = (profile.display_name || "P").trim().charAt(0).toUpperCase() || "P";
+      }
       const details = document.createElement("div");
       details.className = "profile-player-details";
       const name = document.createElement("h3");
