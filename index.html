@@ -12,6 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="auth.js?v=accounts-v1" defer></script>
   <script src="matchmaking.js?v=approval-matchmaking-v1" defer></script>
+  <script src="cookie-consent.js?v=cookie-consent-v1" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -218,6 +219,23 @@
     </section>
   </main>
 
+  <section id="cookie-consent" class="cookie-consent" role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-description" hidden>
+    <div class="cookie-copy">
+      <span class="cookie-kicker">YOUR PRIVACY</span>
+      <h2 id="cookie-title">COOKIE SETTINGS</h2>
+      <p id="cookie-description">We use essential browser storage to keep your account signed in and remember your choices. Optional analytics are off unless you enable them.</p>
+      <div id="cookie-preferences" class="cookie-preferences" hidden>
+        <label><input type="checkbox" checked disabled> Essential storage <span>Always on</span></label>
+        <label><input id="cookie-analytics" type="checkbox"> Analytics <span>Optional</span></label>
+      </div>
+    </div>
+    <div class="cookie-actions">
+      <button id="cookie-reject" class="button secondary" type="button">REJECT OPTIONAL</button>
+      <button id="cookie-settings" class="button secondary" type="button">SETTINGS</button>
+      <button id="cookie-accept" class="button primary" type="button">ACCEPT ALL</button>
+      <button id="cookie-save" class="button primary" type="button" hidden>SAVE CHOICES</button>
+    </div>
+  </section>
   <footer><span>ILLEGAL CHESS</span><span>BREAK EVERY RULE. ♟</span></footer>
 </body>
 </html>
