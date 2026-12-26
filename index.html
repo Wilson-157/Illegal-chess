@@ -54,11 +54,18 @@
 
     <section id="levels" class="screen">
       <div class="section-heading">
-        <div class="eyebrow">CHOOSE YOUR CHALLENGE</div>
-        <h2>LEVEL SELECT</h2>
-        <p>Defeat the bosses. Unlock their exclusive cheats.</p>
+        <div class="eyebrow">CHOOSE YOUR OPPONENT</div>
+        <h2>BOSS SELECT</h2>
+        <p>Tap a boss to hear what they have to say. Pick your challenge.</p>
       </div>
-      <div class="level-grid" id="level-grid"></div>
+      <div class="boss-select-grid" id="boss-select-grid" aria-label="Choose a boss"></div>
+      <div class="boss-intro-panel" id="boss-intro-panel" aria-live="polite">
+        <div class="intro-kicker">OPPONENT TRANSMISSION</div>
+        <h3 id="selected-boss-name">SELECT A BOSS</h3>
+        <p id="selected-boss-quote">Your opponent is waiting...</p>
+        <div class="intro-reward" id="selected-boss-reward"></div>
+        <button class="button primary" id="selected-boss-play" disabled>PLAY <span>→</span></button>
+      </div>
       <button class="button secondary back-home" data-screen="home">← BACK</button>
     </section>
 
