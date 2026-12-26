@@ -9,7 +9,7 @@ const bosses = [
   {level:4,name:"ChatGPT",icon:"✦",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
   {level:5,name:"Mittens",icon:"♟",sprite:"https://images.chesscomfiles.com/uploads/v1/chess_term/a67304b0-af01-11ed-b067-65a46aef286f.30b6b71e.630x354o.3ff51f34566f%402x.png",description:"The Chess.com Mittens cat portrait. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
   {level:6,name:"Knightmare",icon:"♘",portraitClass:"knightmare-symbol",description:"A simple black chess-knight piece with a classic horse-head silhouette.",reward:"Double Jump",quote:"Keep moving. I never miss a chance to catch you."},
-  {level:10,name:"Wilson",icon:"♛",sprite:wilsonArt,description:"The Level 10 boss. His pieces are godly, and his queen can move like a queen or jump like a knight.",reward:"Laser Queen",quote:"I don’t cheat. My pieces are just godly. 😎"}
+  {level:10,name:"Wilson",icon:"♛",sprite:wilsonArt,description:"The Level 10 boss. His pieces are godly. His queen moves like a normal queen and can also jump in L-shapes: 2+1, 3+1, or 4+1 squares, in any direction.",reward:"Laser Queen",quote:"I don’t cheat. My pieces are just godly. 😎"}
 ];
 
 const teamBoss = {
