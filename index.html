@@ -20,6 +20,7 @@
     <nav>
       <button class="nav-link active" data-screen="home">Home</button>
       <button class="nav-link" data-screen="bosses">Bosses</button>
+      <button class="nav-link" data-screen="profiles">Profiles</button>
       <button class="nav-link" data-screen="spin">Daily Spin</button>
       <button class="nav-link" data-screen="account">Account</button>
     </nav>
@@ -151,6 +152,23 @@
         <button class="button secondary" data-screen="levels">← LEVEL SELECT</button>
       </div>
     </section>
+
+    <section id="profiles" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">THE PLAYER COMMUNITY</div>
+        <h2>PLAYER PROFILES</h2>
+        <p>Meet the players making their mark in ILLEGAL CHESS.</p>
+      </div>
+      <div class="profiles-toolbar">
+        <label class="sr-only" for="profiles-search">Search players</label>
+        <input id="profiles-search" type="search" maxlength="40" placeholder="Search by player name or ID…">
+        <button class="button secondary" id="profiles-refresh" type="button">↻ REFRESH</button>
+      </div>
+      <p class="profiles-status" id="profiles-status" role="status">Loading player directory…</p>
+      <div class="profiles-grid" id="profiles-grid" aria-live="polite"></div>
+      <p class="profiles-note">Only public player names, player IDs, and boss levels appear here. Email addresses and private account details stay hidden.</p>
+    </section>
+
     <section id="account" class="screen">
       <div class="section-heading">
         <div class="eyebrow">PLAYER PROFILE</div>
