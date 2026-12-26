@@ -102,7 +102,7 @@
     setAvatar(data.avatar_url, data.display_name || "Player");
     setSummaryAvatar(data.avatar_url, data.display_name || "Player");
     document.getElementById("account-player-id").textContent = data.player_id;
-    document.getElementById("account-coins").textContent = Number(data.coins || 0).toLocaleString();
+    document.getElementById("account-coins").textContent = data.is_developer === true ? "∞" : Number(data.coins || 0).toLocaleString();
     document.getElementById("account-boss-level").textContent = String(data.boss_level || 1);
     const cheats = Array.isArray(data.unlocked_cheats) ? data.unlocked_cheats : [];
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
