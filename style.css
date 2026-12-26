@@ -163,3 +163,22 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .email-auth-actions .button{padding:13px 8px}
 .email-auth-actions .button:disabled{opacity:.55;cursor:wait;transform:none}
 @media(max-width:380px){.email-auth-actions{grid-template-columns:1fr}}
+
+
+/* Public player directory */
+.profiles-toolbar{display:flex;gap:10px;max-width:760px;margin:0 auto 12px}
+.profiles-toolbar input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:#090e1d;color:var(--text);font:500 13px Inter,Arial,sans-serif;outline:none}
+.profiles-toolbar input:focus{border-color:var(--purple);box-shadow:0 0 0 2px #9b7bff22}
+.profiles-toolbar .button:disabled{opacity:.55;cursor:wait}
+.profiles-status{min-height:18px;margin:0 auto 17px;max-width:760px;color:var(--muted);font-size:11px;text-align:center}
+.profiles-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:900px;margin:0 auto}
+.profile-player-card{display:flex;align-items:center;gap:13px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#151b30,#101526)}
+.profile-player-avatar{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #9b7bff66;border-radius:12px;background:linear-gradient(145deg,#35245f,#151629);color:#e8ddff;font:800 20px Orbitron,sans-serif}
+.profile-player-details{min-width:0}
+.profile-player-details h3{margin:0 0 5px;font:700 13px Orbitron,sans-serif;overflow-wrap:anywhere}
+.profile-player-id{margin:0 0 8px;color:#8f9ab8;font-size:10px;letter-spacing:.5px}
+.profile-level{display:inline-block;padding:6px 8px;border:1px solid #9b7bff33;border-radius:7px;background:#9b7bff12;color:#c7b8ff;font:700 9px Orbitron,sans-serif;letter-spacing:.5px}
+.profiles-empty{grid-column:1/-1;padding:28px 16px;border:1px dashed #39415d;border-radius:13px;color:var(--muted);font-size:13px;text-align:center}
+.profiles-note{max-width:760px;margin:18px auto 30px;color:#77819e;font-size:10px;line-height:1.6;text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:560px){.profiles-toolbar{flex-direction:column}.profiles-toolbar .button{width:100%}.profiles-grid{grid-template-columns:1fr}}
