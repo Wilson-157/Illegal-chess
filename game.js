@@ -207,31 +207,70 @@ function handleSquareClick(name){
   }
   renderBoard();
 }
+const botPieceValues={p:100,n:320,b:335,r:500,q:900,k:20000};
+function evaluatePosition(){
+  if(chessGame.in_checkmate())return chessGame.turn()==="w"?-100000:100000;
+  if(chessGame.in_draw()||chessGame.in_stalemate())return 0;
+  const board=chessGame.board();
+  let score=0;
+  for(let r=0;r<8;r++){
+    for(let c=0;c<8;c++){
+      const piece=board[r][c];
+      if(!piece)continue;
+      const sign=piece.color==="w"?1:-1;
+      const center=7-(Math.abs(3.5-r)+Math.abs(3.5-c));
+      let positional=0;
+      if(piece.type==="p")positional=(piece.color==="w"?(6-r):(r-1))*7;
+      if(piece.type==="n"||piece.type==="b")positional=center*9;
+      if(piece.type==="q")positional=center*3;
+      if(piece.type==="k")positional=-center*2;
+      score+=sign*(botPieceValues[piece.type]+positional);
+    }
+  }
+  return score;
+}
+function orderedBotMoves(moves){
+  return moves.sort((a,b)=>{
+    const value=m=>((m.captured?botPieceValues[m.captured]*10-botPieceValues[m.piece]:0)+(m.promotion?800:0));
+    return value(b)-value(a);
+  });
+}
+function searchBot(depth,alpha,beta){
+  if(depth<=0||chessGame.game_over())return evaluatePosition()*(chessGame.turn()==="b"?-1:1);
+  const moves=orderedBotMoves(chessGame.moves({verbose:true}));
+  if(!moves.length)return evaluatePosition()*(chessGame.turn()==="b"?-1:1);
+  let best=-Infinity;
+  for(const move of moves){
+    chessGame.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+    const score=-searchBot(depth-1,-beta,-alpha);
+    chessGame.undo();
+    if(score>best)best=score;
+    if(score>alpha)alpha=score;
+    if(alpha>=beta)break;
+  }
+  return best;
+}
 function scheduleBossMove(){
   botThinking=true;
   updateMatchStatus();
   setTimeout(()=>{
     if(!chessGame||chessGame.game_over()||twoPlayerMode){botThinking=false;renderBoard();return;}
-    const options=chessGame.moves({verbose:true});
+    const options=orderedBotMoves(chessGame.moves({verbose:true}));
     if(!options.length){botThinking=false;renderBoard();return;}
-    const values={p:1,n:3,b:3,r:5,q:9,k:0};
     let best=-Infinity;
     let candidates=[];
-    options.forEach(move=>{
-      let score=Math.random()*0.7;
-      if(move.captured)score+=values[move.captured]*1.8;
-      if(move.promotion)score+=7;
-      chessGame.move(move);
-      if(chessGame.in_check())score+=1.2;
+    for(const move of options){
+      chessGame.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+      const score=-searchBot(3,-Infinity,Infinity);
       chessGame.undo();
       if(score>best){best=score;candidates=[move];}
       else if(score===best)candidates.push(move);
-    });
+    }
     const choice=candidates[Math.floor(Math.random()*candidates.length)];
     chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
     botThinking=false;
     renderBoard();
-  },550);
+  },350);
 }
 function startMatch(){
   if(typeof window.Chess!=="function"){
