@@ -6,7 +6,7 @@ const bosses = [
   {level:3,name:"Gemini",icon:"♜",description:"A tricky opponent with a surprise up its sleeve.",reward:"Gun",quote:"I've calculated your next move. Have you?"},
   {level:4,name:"ChatGPT",icon:"✦",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
   {level:5,name:"Mittens",icon:"♟",sprite:"https://images.chesscomfiles.com/uploads/v1/chess_term/a67304b0-af01-11ed-b067-65a46aef286f.30b6b71e.630x354o.3ff51f34566f%402x.png",description:"The Chess.com Mittens cat portrait. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
-  {level:6,name:"Knightmare",icon:"♞",sprite:knightmareArt,description:"A simple black chess-knight piece with a classic horse-head silhouette.",reward:"Double Jump",quote:"Keep moving. I never miss a chance to catch you."},
+  {level:6,name:"Knightmare",icon:"♘",description:"A simple black chess-knight piece with a classic horse-head silhouette.",reward:"Double Jump",quote:"Keep moving. I never miss a chance to catch you."},
   {level:10,name:"Wilson",icon:"♛",description:"The Level 10 boss. A 3500-ELO challenge.",reward:"Laser Queen",quote:"Will u win us 😎"}
 ];
 
