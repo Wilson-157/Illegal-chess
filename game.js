@@ -1,9 +1,9 @@
 const bosses = [
-  {level:1,name:"GothamChess",icon:"♛",description:"Uses the normal Chess.com GothamChess sprite. He plays fairly and never cheats.",reward:"Queen Spawner",quote:"Chatgpt has did 999 blunders today, can you do more than him?"},
+  {level:1,name:"GothamChess",icon:"♛",sprite:"https://images.chesscomfiles.com/uploads/v1/user/99160738.5f902cbb.160x160o.367c1d9b4a8d.png",description:"The official Chess.com GothamChess-Bot portrait. He plays fairly and never cheats.",reward:"Queen Spawner",quote:"Chatgpt has did 999 blunders today, can you do more than him?"},
   {level:2,name:"Geo",icon:"◆",description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer · 5 uses per match",quote:"You thought this board was safe? Watch your step!"},
   {level:3,name:"Gemini",icon:"♜",description:"A tricky opponent with a surprise up its sleeve.",reward:"Gun",quote:"I've calculated your next move. Have you?"},
   {level:4,name:"ChatGPT",icon:"✦",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
-  {level:5,name:"Mittens",icon:"♟",description:"Uses the Chess.com Mittens sprite, including in Coaches. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
+  {level:5,name:"Mittens",icon:"♟",sprite:"https://images.chesscomfiles.com/uploads/v1/chess_term/a67304b0-af01-11ed-b067-65a46aef286f.30b6b71e.630x354o.3ff51f34566f%402x.png",description:"The Chess.com Mittens cat portrait. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
   {level:6,name:"Knightmare",icon:"♞",description:"Survive the challenge and keep your pieces moving.",reward:"Double Jump",quote:"Keep moving. I never miss a chance to catch you."},
   {level:10,name:"Wilson",icon:"♛",description:"The Level 10 boss. A 3500-ELO challenge.",reward:"Laser Queen",quote:"Will u win us 😎"}
 ];
@@ -15,6 +15,12 @@ const teamBoss = {
   reward:"Common Random Cheat · Legendary Random Cheat · Laser Queen",
   quote:"ChatGPT: I'm literally playing against six bosses. 💀"
 };
+
+function bossPortrait(boss, className="boss-portrait"){
+  return boss.sprite
+    ? '<img class="'+className+'" src="'+boss.sprite+'" alt="'+boss.name+' official character portrait" loading="lazy" referrerpolicy="no-referrer">'
+    : '<span class="boss-icon">'+boss.icon+'</span>';
+}
 
 const screens = [...document.querySelectorAll(".screen")];
 function showScreen(name){
@@ -29,7 +35,7 @@ const bossGrid=document.getElementById("boss-grid");
 bosses.forEach(boss=>{
   const card=document.createElement("article");
   card.className="boss-card";
-  card.innerHTML=`<div class="boss-icon">${boss.icon}</div><h3>LEVEL ${boss.level} · ${boss.name}</h3><p>${boss.description}</p><span class="reward">🏆 ${boss.reward}</span>`;
+  card.innerHTML=bossPortrait(boss)+ '<h3>LEVEL '+boss.level+' · '+boss.name+'</h3><p>'+boss.description+'</p><span class="reward">🏆 '+boss.reward+'</span>';
   bossGrid.appendChild(card);
 });
 
@@ -46,7 +52,7 @@ selectableBosses.forEach(boss=>{
   card.type="button";
   card.className="boss-select-card";
   card.setAttribute("aria-pressed","false");
-  card.innerHTML=`<span class="select-indicator"></span><span class="boss-level">LEVEL ${boss.level}</span><span class="boss-select-name">${boss.name}</span><span class="boss-select-reward">REWARD: ${boss.reward}</span>`;
+  card.innerHTML=bossPortrait(boss,"boss-portrait boss-select-portrait")+'<span class="select-indicator"></span><span class="boss-level">LEVEL '+boss.level+'</span><span class="boss-select-name">'+boss.name+'</span><span class="boss-select-reward">REWARD: '+boss.reward+'</span>';
   card.addEventListener("click",()=>{
     selectedBoss=boss;
     selectionGrid.querySelectorAll(".boss-select-card").forEach(item=>{
