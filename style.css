@@ -68,7 +68,7 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 /* Real character portraits */
 .boss-portrait{display:block;width:76px;height:76px;object-fit:contain;object-position:center;border-radius:13px;margin:0 0 12px;background:#fff1;box-shadow:0 5px 22px #0005}
 .boss-select-portrait{width:68px;height:68px;margin-bottom:10px}
-.geo-portrait{width:68px;height:68px}
+.boss-portrait.geo-portrait{width:60px!important;height:60px!important;object-fit:contain;}
 .boss-card .boss-icon{display:grid;place-items:center;width:76px;height:76px;font-size:34px}
 .boss-select-card .boss-icon{width:68px;height:68px;margin-bottom:10px}
 
