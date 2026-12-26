@@ -1,12 +1,20 @@
 const bosses = [
-  {level:1,name:"GothamChess",icon:"♛",description:"Uses the normal Chess.com GothamChess sprite. He plays fairly and never cheats.",reward:"Queen Spawner"},
-  {level:2,name:"Geo",icon:"🔷",description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer · 5 uses per match"},
-  {level:3,name:"Gemini",icon:"♜",description:"A tricky opponent with a surprise up its sleeve.",reward:"Gun"},
-  {level:4,name:"ChatGPT",icon:"🤖",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS"},
-  {level:5,name:"Mittens",icon:"🐈",description:"Uses the Chess.com Mittens sprite, including in Coaches. No cheats. Just terrifying chess strength.",reward:"Body Swap"},
-  {level:6,name:"Knightmare",icon:"♞",description:"Survive the challenge and keep your pieces moving.",reward:"Double Jump"},
-  {level:10,name:"Wilson",icon:"👑",description:"The Level 10 boss. A 3500-ELO challenge.",reward:"Laser Queen"}
+  {level:1,name:"GothamChess",icon:"♛",description:"Uses the normal Chess.com GothamChess sprite. He plays fairly and never cheats.",reward:"Queen Spawner",quote:"Chatgpt has did 999 blunders today, can you do more than him?"},
+  {level:2,name:"Geo",icon:"◆",description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer · 5 uses per match",quote:"You thought this board was safe? Watch your step!"},
+  {level:3,name:"Gemini",icon:"♜",description:"A tricky opponent with a surprise up its sleeve.",reward:"Gun",quote:"I've calculated your next move. Have you?"},
+  {level:4,name:"ChatGPT",icon:"✦",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
+  {level:5,name:"Mittens",icon:"♟",description:"Uses the Chess.com Mittens sprite, including in Coaches. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
+  {level:6,name:"Knightmare",icon:"♞",description:"Survive the challenge and keep your pieces moving.",reward:"Double Jump",quote:"Keep moving. I never miss a chance to catch you."},
+  {level:10,name:"Wilson",icon:"♛",description:"The Level 10 boss. A 3500-ELO challenge.",reward:"Laser Queen",quote:"Will u win us 😎"}
 ];
+
+const teamBoss = {
+  level:100,
+  name:"All Bosses Team Up",
+  icon:"♚",
+  reward:"Common Random Cheat · Legendary Random Cheat · Laser Queen",
+  quote:"ChatGPT: I'm literally playing against six bosses. 💀"
+};
 
 const screens = [...document.querySelectorAll(".screen")];
 function showScreen(name){
@@ -25,20 +33,42 @@ bosses.forEach(boss=>{
   bossGrid.appendChild(card);
 });
 
-const levelGrid=document.getElementById("level-grid");
-[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100].forEach(level=>{
-  const boss=bosses.find(item=>item.level===level);
-  const button=document.createElement("button");
-  button.className="level-card";
-  button.innerHTML=`<span><span class="level-number">${String(level).padStart(2,"0")}</span><strong>${boss?boss.name:level===100?"ALL BOSSES TEAM UP":"CHALLENGE "+level}</strong></span><span>${boss?"BOSS":"LOCKED"} →</span>`;
-  button.addEventListener("click",()=>{
-    document.getElementById("challenge-title").textContent=boss?boss.name.toUpperCase():level===100?"ALL BOSSES TEAM UP":"LEVEL "+level;
-    document.getElementById("challenge-copy").textContent=level===100
-      ?"The entire boss team is waiting. The arena is 32 × 32. Defeat them to earn Common Random Cheat, Legendary Random Cheat and Laser Queen."
-      :boss?`Defeat ${boss.name} to unlock ${boss.reward}. The playable boss battle is coming in the next development stage.`:"This challenge is being prepared. More levels will unlock as development continues.";
-    showScreen("coming-soon");
+const selectionGrid=document.getElementById("boss-select-grid");
+const selectedName=document.getElementById("selected-boss-name");
+const selectedQuote=document.getElementById("selected-boss-quote");
+const selectedReward=document.getElementById("selected-boss-reward");
+const playSelected=document.getElementById("selected-boss-play");
+let selectedBoss=null;
+const selectableBosses=[...bosses,teamBoss];
+
+selectableBosses.forEach(boss=>{
+  const card=document.createElement("button");
+  card.type="button";
+  card.className="boss-select-card";
+  card.setAttribute("aria-pressed","false");
+  card.innerHTML=`<span class="select-indicator"></span><span class="boss-level">LEVEL ${boss.level}</span><span class="boss-select-name">${boss.name}</span><span class="boss-select-reward">REWARD: ${boss.reward}</span>`;
+  card.addEventListener("click",()=>{
+    selectedBoss=boss;
+    selectionGrid.querySelectorAll(".boss-select-card").forEach(item=>{
+      const active=item===card;
+      item.classList.toggle("selected",active);
+      item.setAttribute("aria-pressed",String(active));
+    });
+    selectedName.textContent=boss.name.toUpperCase();
+    selectedQuote.textContent='“'+boss.quote+'”';
+    selectedReward.textContent="🏆 REWARD: "+boss.reward;
+    playSelected.disabled=false;
   });
-  levelGrid.appendChild(button);
+  selectionGrid.appendChild(card);
+});
+
+playSelected.addEventListener("click",()=>{
+  if(!selectedBoss)return;
+  document.getElementById("challenge-title").textContent=selectedBoss.name.toUpperCase();
+  document.getElementById("challenge-copy").textContent=selectedBoss.level===100
+    ?"The entire boss team is waiting in the 32 × 32 arena. Defeat them to earn Common Random Cheat, Legendary Random Cheat and Laser Queen. The battle itself is still being built."
+    :selectedBoss.description+" Defeat this boss to unlock "+selectedBoss.reward+". The playable battle is still being built.";
+  showScreen("coming-soon");
 });
 
 const rewards=[
