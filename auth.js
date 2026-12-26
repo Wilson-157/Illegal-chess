@@ -15,6 +15,17 @@
   const passwordInput = document.getElementById("auth-password");
   const emailSignupButton = document.getElementById("email-signup");
   const emailLoginButton = document.getElementById("email-login");
+  const authFormTitle = document.getElementById("auth-form-title");
+  const switchToLoginButton = document.getElementById("switch-to-login");
+  const accountSwitchPrompt = document.getElementById("account-switch-prompt");
+  const editAccountButton = document.getElementById("edit-account-button");
+  const accountEditPanel = document.getElementById("account-edit-panel");
+  const cancelAccountEditButton = document.getElementById("cancel-account-edit");
+  const summaryName = document.getElementById("account-summary-name");
+  const summaryAvatarImage = document.getElementById("account-summary-avatar-image");
+  const summaryAvatarFallback = document.getElementById("account-summary-avatar-fallback");
+  let authMode = "signup";
+  let savedDisplayName = "Player";
   const signOutButton = document.getElementById("google-signout");
   const saveNameButton = document.getElementById("save-display-name");
   const nameInput = document.getElementById("account-display-name");
@@ -58,13 +69,17 @@
     currentUser = null;
     signedOut.hidden = false;
     signedIn.hidden = true;
-    message(authMessage, text || "Your player profile will be created automatically after your first sign-in.");
+    if (accountEditPanel) accountEditPanel.hidden = true;
+    if (editAccountButton) editAccountButton.hidden = true;
+    message(authMessage, text || "Create your account with Google or email.");
   }
 
   async function loadProfile(user) {
     currentUser = user;
     signedOut.hidden = true;
     signedIn.hidden = false;
+    if (accountEditPanel) accountEditPanel.hidden = true;
+    if (editAccountButton) editAccountButton.hidden = false;
     document.getElementById("account-email").textContent = user.email || "Google account";
     message(profileMessage, "Loading your player profile…");
 
@@ -80,7 +95,10 @@
     }
 
     nameInput.value = data.display_name || "Player";
+    savedDisplayName = nameInput.value;
+    if (summaryName) summaryName.textContent = savedDisplayName;
     setAvatar(data.avatar_url, data.display_name || "Player");
+    setSummaryAvatar(data.avatar_url, data.display_name || "Player");
     document.getElementById("account-player-id").textContent = data.player_id;
     document.getElementById("account-coins").textContent = Number(data.coins || 0).toLocaleString();
     document.getElementById("account-boss-level").textContent = String(data.boss_level || 1);
@@ -89,6 +107,20 @@
     message(profileMessage, "Profile synced successfully.");
   }
 
+
+  function setSummaryAvatar(url, displayName) {
+    if (!summaryAvatarImage || !summaryAvatarFallback) return;
+    if (url) {
+      summaryAvatarImage.src = url;
+      summaryAvatarImage.hidden = false;
+      summaryAvatarFallback.hidden = true;
+    } else {
+      summaryAvatarImage.removeAttribute("src");
+      summaryAvatarImage.hidden = true;
+      summaryAvatarFallback.hidden = false;
+      summaryAvatarFallback.textContent = (displayName || "P").trim().charAt(0).toUpperCase() || "P";
+    }
+  }
 
   function setAvatar(url, displayName) {
     if (!avatarImage || !avatarFallback) return;
@@ -155,6 +187,7 @@
         if (updateError) throw updateError;
 
         setAvatar(avatarUrl, nameInput.value || "Player");
+        setSummaryAvatar(avatarUrl, nameInput.value || "Player");
         avatarStatus("Avatar updated!");
         loadPublicProfiles();
       } catch (error) {
@@ -183,6 +216,7 @@
           .eq("user_id", currentUser.id);
         if (updateError) throw updateError;
         setAvatar(null, nameInput.value || "Player");
+        setSummaryAvatar(null, nameInput.value || "Player");
         avatarStatus("Avatar removed.");
         loadPublicProfiles();
       } catch (error) {
@@ -283,59 +317,55 @@
     };
   }
 
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isLogin = mode === "login";
+    if (authFormTitle) authFormTitle.textContent = isLogin ? "WELCOME BACK" : "CREATE YOUR ACCOUNT";
+    emailSignupButton.hidden = isLogin;
+    emailLoginButton.hidden = !isLogin;
+    if (accountSwitchPrompt) {
+      accountSwitchPrompt.innerHTML = isLogin
+        ? "New here? <button class=\"account-text-link\" id=\"switch-to-signup\" type=\"button\">Create an account</button>"
+        : "Already a member? <button class=\"account-text-link\" id=\"switch-to-login\" type=\"button\">Log in here</button>";
+      const switchButton = accountSwitchPrompt.querySelector("button");
+      if (switchButton) switchButton.addEventListener("click", () => setAuthMode(isLogin ? "signup" : "login"));
+    }
+    message(authMessage, isLogin ? "Log in with your email and password." : "Create your account with Google or email.");
+  }
+  if (switchToLoginButton) switchToLoginButton.addEventListener("click", () => setAuthMode("login"));
+
   emailSignupButton.addEventListener("click", async () => {
     const { email, password } = emailCredentials();
-    if (!emailInput.checkValidity()) {
-      emailInput.reportValidity();
-      return;
-    }
+    if (!emailInput.checkValidity()) { emailInput.reportValidity(); return; }
     if (!validatePassword(password)) {
       message(authMessage, "Use at least 8 characters with lowercase, uppercase, a number, and a symbol.");
       passwordInput.focus();
       return;
     }
     setBusy(emailSignupButton, true, "CREATING…", "CREATE ACCOUNT");
-    emailLoginButton.disabled = true;
     message(authMessage, "Creating your account…");
     const { data, error } = await client.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: SITE_URL + "/" }
+      email, password, options: { emailRedirectTo: SITE_URL + "/" }
     });
-    if (error) {
-      message(authMessage, "Could not create account: " + error.message);
-    } else if (data.session && data.user) {
+    if (error) message(authMessage, "Could not create account: " + error.message);
+    else if (data.session && data.user) {
       message(authMessage, "Account created. Loading your player profile…");
       await loadProfile(data.user);
-    } else {
-      message(authMessage, "Account created! Check your inbox to confirm your email, then log in.");
-    }
+    } else message(authMessage, "Account created! Check your inbox to confirm your email, then log in.");
     setBusy(emailSignupButton, false, "CREATING…", "CREATE ACCOUNT");
-    emailLoginButton.disabled = false;
   });
 
   emailForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const { email, password } = emailCredentials();
-    if (!emailInput.checkValidity()) {
-      emailInput.reportValidity();
-      return;
-    }
-    if (!password) {
-      passwordInput.reportValidity();
-      return;
-    }
+    if (!emailInput.checkValidity()) { emailInput.reportValidity(); return; }
+    if (!password) { passwordInput.reportValidity(); return; }
     setBusy(emailLoginButton, true, "LOGGING IN…", "LOG IN");
-    emailSignupButton.disabled = true;
     message(authMessage, "Signing in…");
     const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) {
-      message(authMessage, "Could not log in: " + error.message);
-    } else if (data.user) {
-      await loadProfile(data.user);
-    }
+    if (error) message(authMessage, "Could not log in: " + error.message);
+    else if (data.user) await loadProfile(data.user);
     setBusy(emailLoginButton, false, "LOGGING IN…", "LOG IN");
-    emailSignupButton.disabled = false;
   });
 
   signInButton.addEventListener("click", async () => {
@@ -349,6 +379,18 @@
       message(authMessage, "Google sign-in is not ready yet: " + error.message);
       setBusy(signInButton, false, "CONNECTING…", "CONTINUE WITH GOOGLE");
     }
+  });
+
+  if (editAccountButton) editAccountButton.addEventListener("click", () => {
+    accountEditPanel.hidden = false;
+    editAccountButton.hidden = true;
+    nameInput.focus();
+  });
+  if (cancelAccountEditButton) cancelAccountEditButton.addEventListener("click", () => {
+    nameInput.value = savedDisplayName;
+    accountEditPanel.hidden = true;
+    editAccountButton.hidden = false;
+    message(profileMessage, "");
   });
 
   signOutButton.addEventListener("click", async () => {
@@ -376,9 +418,20 @@
       .update({ display_name: displayName })
       .eq("user_id", currentUser.id);
     if (error) message(profileMessage, "Could not save display name: " + error.message);
-    else message(profileMessage, "Display name saved.");
+    else {
+      savedDisplayName = displayName;
+      if (summaryName) summaryName.textContent = displayName;
+      setAvatar(avatarImage?.src || null, displayName);
+      setSummaryAvatar(avatarImage && !avatarImage.hidden ? avatarImage.src : null, displayName);
+      message(profileMessage, "Display name saved.");
+      accountEditPanel.hidden = true;
+      editAccountButton.hidden = false;
+      loadPublicProfiles();
+    }
     setBusy(saveNameButton, false, "SAVING…", "SAVE");
   });
+
+  setAuthMode("signup");
 
   client.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => {
