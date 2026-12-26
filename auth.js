@@ -30,6 +30,7 @@
   }
 
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.illegalChessSupabase = client;
   let currentUser = null;
 
   function message(target, text) {
