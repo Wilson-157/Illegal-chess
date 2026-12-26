@@ -77,13 +77,198 @@ selectableBosses.forEach(boss=>{
   selectionGrid.appendChild(card);
 });
 
+let chessGame=null;
+let selectedSquare=null;
+let pendingPromotion=null;
+let boardFlipped=false;
+let twoPlayerMode=false;
+let botThinking=false;
+const chessBoard=document.getElementById("chess-board");
+const gameStatus=document.getElementById("game-status");
+const gameTurn=document.getElementById("game-turn");
+const moveHistory=document.getElementById("move-history");
+const promotionPanel=document.getElementById("promotion-panel");
+const promotionOptions=document.getElementById("promotion-options");
+const pieceImages={
+  wK:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wk.png",
+  wQ:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wq.png",
+  wR:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wr.png",
+  wB:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wb.png",
+  wN:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wn.png",
+  wP:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/wp.png",
+  bK:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bk.png",
+  bQ:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bq.png",
+  bR:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/br.png",
+  bB:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bb.png",
+  bN:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bn.png",
+  bP:"https://images.chesscomfiles.com/chess-themes/pieces/neo/150/bp.png"
+};
+const pieceFallback={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"};
+const files="abcdefgh";
+function squareName(row,col){return files[col]+(8-row);}
+function clearPromotion(){pendingPromotion=null;promotionPanel.hidden=true;promotionOptions.innerHTML="";}
+function updateMatchStatus(){
+  if(!chessGame)return;
+  if(chessGame.in_checkmate()){
+    gameStatus.textContent="Checkmate — "+(chessGame.turn()==="w"?"Black":"White")+" wins!";
+    gameTurn.textContent="MATCH OVER";
+  }else if(chessGame.in_stalemate()||chessGame.in_draw()){
+    gameStatus.textContent="Draw game";
+    gameTurn.textContent="MATCH OVER";
+  }else{
+    gameStatus.textContent=(chessGame.turn()==="w"?"White":"Black")+" to move"+(chessGame.in_check()?" · Check":"");
+    gameTurn.textContent=botThinking?"BOSS IS THINKING…":(chessGame.turn()==="w"?"WHITE TO MOVE":"BLACK TO MOVE");
+  }
+}
+function renderHistory(){
+  const history=chessGame.history();
+  moveHistory.innerHTML="";
+  for(let i=0;i<history.length;i+=2){
+    const li=document.createElement("li");
+    li.textContent=(Math.floor(i/2)+1)+". "+history[i]+(history[i+1]?"   "+history[i+1]:"");
+    moveHistory.appendChild(li);
+  }
+  moveHistory.scrollTop=moveHistory.scrollHeight;
+}
+function renderBoard(){
+  if(!chessGame)return;
+  chessBoard.innerHTML="";
+  const board=chessGame.board();
+  const legalTargets=selectedSquare?chessGame.moves({square:selectedSquare,verbose:true}).map(m=>m.to):[];
+  for(let displayRow=0;displayRow<8;displayRow++){
+    for(let displayCol=0;displayCol<8;displayCol++){
+      const row=boardFlipped?7-displayRow:displayRow;
+      const col=boardFlipped?7-displayCol:displayCol;
+      const name=squareName(row,col);
+      const piece=board[row][col];
+      const square=document.createElement("button");
+      square.type="button";
+      square.className="chess-square "+((row+col)%2===0?"light":"dark");
+      square.dataset.square=name;
+      square.setAttribute("aria-label",name+(piece?" "+(piece.color==="w"?"white ":"black ")+({k:"king",q:"queen",r:"rook",b:"bishop",n:"knight",p:"pawn"}[piece.type]):" empty"));
+      if(selectedSquare===name)square.classList.add("selected-square");
+      if(legalTargets.includes(name))square.classList.add(piece?"capture-target":"legal-target");
+      if(piece){
+        const code=piece.color+piece.type.toUpperCase();
+        const img=document.createElement("img");
+        img.className="chess-piece";
+        img.src=pieceImages[code];
+        img.alt="";
+        img.draggable=false;
+        img.onerror=()=>{const fallback=document.createElement("span");fallback.className="piece-fallback";fallback.textContent=pieceFallback[code];img.replaceWith(fallback);};
+        square.appendChild(img);
+      }
+      if(displayCol===0){const rank=document.createElement("span");rank.className="square-coordinate rank-coordinate";rank.textContent=String(8-row);square.appendChild(rank);}
+      if(displayRow===7){const file=document.createElement("span");file.className="square-coordinate file-coordinate";file.textContent=files[col];square.appendChild(file);}
+      square.addEventListener("click",()=>handleSquareClick(name));
+      chessBoard.appendChild(square);
+    }
+  }
+  renderHistory();
+  updateMatchStatus();
+}
+function showPromotion(from,to,moves){
+  pendingPromotion={from,to};
+  promotionOptions.innerHTML="";
+  const labels={q:"Queen",r:"Rook",b:"Bishop",n:"Knight"};
+  moves.forEach(move=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="promotion-choice";
+    button.textContent=labels[move.promotion];
+    button.addEventListener("click",()=>makeMove(from,to,move.promotion));
+    promotionOptions.appendChild(button);
+  });
+  promotionPanel.hidden=false;
+}
+function makeMove(from,to,promotion){
+  const result=chessGame.move({from,to,promotion:promotion||"q"});
+  if(!result)return;
+  selectedSquare=null;
+  clearPromotion();
+  renderBoard();
+  if(!twoPlayerMode&&!chessGame.game_over()&&chessGame.turn()==="b")scheduleBossMove();
+}
+function handleSquareClick(name){
+  if(!chessGame||chessGame.game_over()||botThinking||pendingPromotion)return;
+  const piece=chessGame.get(name);
+  if(selectedSquare){
+    const moves=chessGame.moves({square:selectedSquare,verbose:true}).filter(m=>m.to===name);
+    if(moves.length){
+      if(moves.some(m=>m.promotion)){showPromotion(selectedSquare,name,moves);return;}
+      makeMove(selectedSquare,name);
+      return;
+    }
+  }
+  if(piece&&piece.color===chessGame.turn()){
+    selectedSquare=name;
+  }else{
+    selectedSquare=null;
+  }
+  renderBoard();
+}
+function scheduleBossMove(){
+  botThinking=true;
+  updateMatchStatus();
+  setTimeout(()=>{
+    if(!chessGame||chessGame.game_over()||twoPlayerMode){botThinking=false;renderBoard();return;}
+    const options=chessGame.moves({verbose:true});
+    if(!options.length){botThinking=false;renderBoard();return;}
+    const values={p:1,n:3,b:3,r:5,q:9,k:0};
+    let best=-Infinity;
+    let candidates=[];
+    options.forEach(move=>{
+      let score=Math.random()*0.7;
+      if(move.captured)score+=values[move.captured]*1.8;
+      if(move.promotion)score+=7;
+      chessGame.move(move);
+      if(chessGame.in_check())score+=1.2;
+      chessGame.undo();
+      if(score>best){best=score;candidates=[move];}
+      else if(score===best)candidates.push(move);
+    });
+    const choice=candidates[Math.floor(Math.random()*candidates.length)];
+    chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    botThinking=false;
+    renderBoard();
+  },550);
+}
+function startMatch(){
+  if(typeof window.Chess!=="function"){
+    document.getElementById("game-title").textContent="CHESS ENGINE UNAVAILABLE";
+    gameStatus.textContent="Please refresh the page and try again.";
+    showScreen("game");
+    return;
+  }
+  chessGame=new window.Chess();
+  selectedSquare=null;
+  boardFlipped=false;
+  botThinking=false;
+  clearPromotion();
+  document.getElementById("game-title").textContent=selectedBoss?selectedBoss.name.toUpperCase()+" BATTLE":"CHESS MATCH";
+  document.getElementById("game-subtitle").textContent=twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss");
+  document.getElementById("toggle-mode").textContent=twoPlayerMode?"VS BOSS":"2 PLAYERS";
+  renderBoard();
+  showScreen("game");
+}
+document.getElementById("undo-move").addEventListener("click",()=>{
+  if(!chessGame||botThinking)return;
+  chessGame.undo();
+  if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();
+  selectedSquare=null;clearPromotion();renderBoard();
+});
+document.getElementById("restart-game").addEventListener("click",()=>{
+  if(!chessGame)return;
+  chessGame.reset();selectedSquare=null;botThinking=false;clearPromotion();renderBoard();
+});
+document.getElementById("flip-board").addEventListener("click",()=>{boardFlipped=!boardFlipped;renderBoard();});
+document.getElementById("toggle-mode").addEventListener("click",()=>{twoPlayerMode=!twoPlayerMode;startMatch();});
+document.getElementById("clear-selection").addEventListener("click",()=>{selectedSquare=null;clearPromotion();renderBoard();});
+document.getElementById("exit-game").addEventListener("click",()=>showScreen("levels"));
 playSelected.addEventListener("click",()=>{
   if(!selectedBoss)return;
-  document.getElementById("challenge-title").textContent=selectedBoss.name.toUpperCase();
-  document.getElementById("challenge-copy").textContent=selectedBoss.level===100
-    ?"The entire boss team is waiting in the 32 × 32 arena. Defeat them to earn Common Random Cheat, Legendary Random Cheat and Laser Queen. The battle itself is still being built."
-    :selectedBoss.description+" Defeat this boss to unlock "+selectedBoss.reward+". The playable battle is still being built.";
-  showScreen("coming-soon");
+  twoPlayerMode=false;
+  startMatch();
 });
 
 const rewards=[
