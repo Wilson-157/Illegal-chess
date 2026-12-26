@@ -213,3 +213,21 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .profile-player-avatar{overflow:hidden}
 .profile-player-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:420px){.avatar-editor{align-items:flex-start;gap:12px;padding:13px}.avatar-preview{flex-basis:82px;width:82px;height:82px}.avatar-buttons{flex-direction:column}.avatar-buttons .button{width:100%}}
+
+/* Account create/login and read-only profile view */
+.account-form-title,.account-edit-heading h3{font:800 15px Orbitron,sans-serif;letter-spacing:1px;margin:0 0 18px;text-align:center}
+.account-switch-prompt{text-align:center;color:var(--muted);font-size:12px;margin:20px 0 2px}
+.account-text-link{border:0;background:none;padding:0;color:#b9a7ff;font:700 12px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.account-text-link:hover{color:white}
+.account-summary{display:flex;align-items:center;gap:16px;padding:5px 0 18px;border-bottom:1px solid #ffffff12}
+.account-summary-avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#35245f,#151629);border:2px solid #9b7bff88;color:#eee8ff;font:800 27px Orbitron,sans-serif}
+.account-summary-avatar img{width:100%;height:100%;object-fit:cover}
+.account-summary-identity{display:flex;flex-direction:column;gap:6px;min-width:0}
+.account-summary-identity strong{font:800 17px Orbitron,sans-serif;overflow-wrap:anywhere}
+.account-summary-identity>span:last-child{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.account-main-actions{display:flex;gap:10px;margin-top:20px}
+.account-main-actions .button{flex:1}
+#account-edit-panel{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff18}
+.account-edit-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.account-edit-heading h3{margin:0}
+@media(max-width:420px){.account-main-actions{flex-direction:column}.account-summary-avatar{width:64px;height:64px;flex-basis:64px}}
