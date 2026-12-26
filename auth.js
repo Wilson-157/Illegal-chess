@@ -9,6 +9,11 @@
   const authMessage = document.getElementById("auth-message");
   const profileMessage = document.getElementById("profile-message");
   const signInButton = document.getElementById("google-signin");
+  const emailForm = document.getElementById("email-auth-form");
+  const emailInput = document.getElementById("auth-email");
+  const passwordInput = document.getElementById("auth-password");
+  const emailSignupButton = document.getElementById("email-signup");
+  const emailLoginButton = document.getElementById("email-login");
   const signOutButton = document.getElementById("google-signout");
   const saveNameButton = document.getElementById("save-display-name");
   const nameInput = document.getElementById("account-display-name");
@@ -64,6 +69,76 @@
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
     message(profileMessage, "Profile synced successfully.");
   }
+
+  function validatePassword(password) {
+    return password.length >= 8 &&
+      /[a-z]/.test(password) &&
+      /[A-Z]/.test(password) &&
+      /[0-9]/.test(password) &&
+      /[^A-Za-z0-9]/.test(password);
+  }
+
+  function emailCredentials() {
+    return {
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    };
+  }
+
+  emailSignupButton.addEventListener("click", async () => {
+    const { email, password } = emailCredentials();
+    if (!emailInput.checkValidity()) {
+      emailInput.reportValidity();
+      return;
+    }
+    if (!validatePassword(password)) {
+      message(authMessage, "Use at least 8 characters with lowercase, uppercase, a number, and a symbol.");
+      passwordInput.focus();
+      return;
+    }
+    setBusy(emailSignupButton, true, "CREATING…", "CREATE ACCOUNT");
+    emailLoginButton.disabled = true;
+    message(authMessage, "Creating your account…");
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) {
+      message(authMessage, "Could not create account: " + error.message);
+    } else if (data.session && data.user) {
+      message(authMessage, "Account created. Loading your player profile…");
+      await loadProfile(data.user);
+    } else {
+      message(authMessage, "Account created! Check your inbox to confirm your email, then log in.");
+    }
+    setBusy(emailSignupButton, false, "CREATING…", "CREATE ACCOUNT");
+    emailLoginButton.disabled = false;
+  });
+
+  emailForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { email, password } = emailCredentials();
+    if (!emailInput.checkValidity()) {
+      emailInput.reportValidity();
+      return;
+    }
+    if (!password) {
+      passwordInput.reportValidity();
+      return;
+    }
+    setBusy(emailLoginButton, true, "LOGGING IN…", "LOG IN");
+    emailSignupButton.disabled = true;
+    message(authMessage, "Signing in…");
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) {
+      message(authMessage, "Could not log in: " + error.message);
+    } else if (data.user) {
+      await loadProfile(data.user);
+    }
+    setBusy(emailLoginButton, false, "LOGGING IN…", "LOG IN");
+    emailSignupButton.disabled = false;
+  });
 
   signInButton.addEventListener("click", async () => {
     setBusy(signInButton, true, "CONNECTING…", "CONTINUE WITH GOOGLE");
