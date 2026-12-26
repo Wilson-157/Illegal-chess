@@ -24,7 +24,7 @@ const teamBoss = {
 
 function bossPortrait(boss, className="boss-portrait"){
   return boss.sprite
-    ? '<img class="'+className+'" src="'+boss.sprite+'" alt="'+boss.name+' original boss portrait" loading="eager" referrerpolicy="no-referrer">'
+    ? '<img class="'+className+(boss.name==="Geo"?" geo-portrait":"")+'" src="'+boss.sprite+'" alt="'+boss.name+' original boss portrait" loading="eager" referrerpolicy="no-referrer">'
     : '<span class="boss-icon">'+boss.icon+'</span>';
 }
 
