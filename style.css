@@ -70,3 +70,14 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .boss-select-portrait{width:68px;height:68px;margin-bottom:10px}
 .boss-card .boss-icon{display:grid;place-items:center;width:76px;height:76px;font-size:34px}
 .boss-select-card .boss-icon{width:68px;height:68px;margin-bottom:10px}
+
+
+/* Knightmare: oversized right-facing chess-knight glyph */
+.knightmare-symbol {
+  display: inline-block;
+  color: #050505;
+  font-size: clamp(4.5rem, 12vw, 8rem);
+  line-height: 1;
+  transform: scaleX(-1);
+  text-shadow: 0 0 1px #000;
+}
