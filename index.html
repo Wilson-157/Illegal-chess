@@ -160,7 +160,18 @@
       <div class="account-card">
         <div id="account-signed-out">
           <button class="button primary account-google-button" id="google-signin" type="button">CONTINUE WITH GOOGLE</button>
-          <p class="account-message" id="auth-message" role="status">Your player profile will be created automatically after your first sign-in.</p>
+          <div class="account-divider"><span>OR USE EMAIL</span></div>
+          <form id="email-auth-form" class="email-auth-form">
+            <label class="account-label" for="auth-email">EMAIL ADDRESS</label>
+            <input id="auth-email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+            <label class="account-label" for="auth-password">PASSWORD</label>
+            <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters">
+            <div class="email-auth-actions">
+              <button class="button primary" id="email-signup" type="button">CREATE ACCOUNT</button>
+              <button class="button secondary" id="email-login" type="submit">LOG IN</button>
+            </div>
+          </form>
+          <p class="account-message" id="auth-message" role="status">Create an account or log in with your email and password.</p>
         </div>
         <div id="account-signed-in" hidden>
           <div class="account-welcome">
