@@ -3,6 +3,7 @@
 
   const SUPABASE_URL = "https://diuvhrkpsjjxmhtckugs.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_JdN7myla_2KN1PaeYN_EuQ_cMQyTWzf";
+  const SITE_URL = "https://illegalchess.pages.dev";
 
   const signedOut = document.getElementById("account-signed-out");
   const signedIn = document.getElementById("account-signed-in");
@@ -102,7 +103,7 @@
     const { data, error } = await client.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      options: { emailRedirectTo: SITE_URL + "/" }
     });
     if (error) {
       message(authMessage, "Could not create account: " + error.message);
@@ -145,7 +146,7 @@
     message(authMessage, "Opening Google sign-in…");
     const { error } = await client.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin + window.location.pathname }
+      options: { redirectTo: SITE_URL + "/" }
     });
     if (error) {
       message(authMessage, "Google sign-in is not ready yet: " + error.message);
