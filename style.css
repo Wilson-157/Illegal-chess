@@ -198,3 +198,18 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .cookie-preferences label span{margin-left:auto;color:#8f9ab8;font-size:10px}
 .cookie-preferences input{accent-color:#9b7bff}
 @media(max-width:680px){.cookie-consent{bottom:10px;align-items:stretch;flex-direction:column;gap:14px;padding:17px}.cookie-actions{display:grid;grid-template-columns:1fr 1fr}.cookie-actions .button{white-space:normal;min-height:42px}.cookie-actions #cookie-accept,.cookie-actions #cookie-save{grid-column:1/-1}}
+
+
+/* Account avatar editor */
+.avatar-editor{display:flex;align-items:center;gap:18px;padding:17px;margin:0 0 22px;border:1px solid #ffffff14;border-radius:13px;background:#ffffff05}
+.avatar-preview{position:relative;display:grid;place-items:center;flex:0 0 104px;width:104px;height:104px;overflow:hidden;border:2px solid #9b7bff88;border-radius:50%;background:linear-gradient(145deg,#35245f,#151629);color:#eee8ff;font:800 36px Orbitron,sans-serif}
+.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.avatar-editor-actions{min-width:0;flex:1}
+.avatar-editor-actions>strong{font:700 10px Orbitron,sans-serif;letter-spacing:1px}
+.avatar-editor-actions>p{margin:7px 0;color:var(--muted);font-size:10px;line-height:1.5}
+.avatar-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.avatar-buttons .button{padding:10px 12px;font-size:9px}
+.avatar-message{min-height:15px;margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.profile-player-avatar{overflow:hidden}
+.profile-player-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:420px){.avatar-editor{align-items:flex-start;gap:12px;padding:13px}.avatar-preview{flex-basis:82px;width:82px;height:82px}.avatar-buttons{flex-direction:column}.avatar-buttons .button{width:100%}}
