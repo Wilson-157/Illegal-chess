@@ -32,6 +32,16 @@
     nav.appendChild(item);
   }
 
+  const homeActions = document.querySelector(".hero-actions");
+  if (homeActions && !document.getElementById("play-random-online")) {
+    const randomButton = document.createElement("button");
+    randomButton.id = "play-random-online";
+    randomButton.className = "button secondary";
+    randomButton.type = "button";
+    randomButton.textContent = "PLAY WITH RANDOM PERSON";
+    homeActions.appendChild(randomButton);
+  }
+
   const main = document.querySelector("main");
   const section = document.createElement("section");
   section.id = "online";
@@ -256,6 +266,7 @@
   }
 
   document.getElementById("online-nav")?.addEventListener("click", showOnline);
+  document.getElementById("play-random-online")?.addEventListener("click", showOnline);
   document.getElementById("online-back")?.addEventListener("click", () => document.querySelector('[data-screen="home"]')?.click());
   startButton.addEventListener("click", joinQueue);
   cancelButton.addEventListener("click", cancelSearch);
