@@ -421,7 +421,7 @@
     else {
       savedDisplayName = displayName;
       if (summaryName) summaryName.textContent = displayName;
-      setAvatar(avatarImage?.src || null, displayName);
+      setAvatar(avatarImage && !avatarImage.hidden ? avatarImage.src : null, displayName);
       setSummaryAvatar(avatarImage && !avatarImage.hidden ? avatarImage.src : null, displayName);
       message(profileMessage, "Display name saved.");
       accountEditPanel.hidden = true;
