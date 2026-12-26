@@ -1,9 +1,9 @@
 const bosses = [
-  {level:1,name:"GothamChess",icon:"♛",description:"A fair-playing blunder commentator. He never cheats — the player does.",reward:"Queen Spawner"},
+  {level:1,name:"GothamChess",icon:"♛",description:"Uses the normal Chess.com GothamChess sprite. He plays fairly and never cheats.",reward:"Queen Spawner"},
   {level:2,name:"Geo",icon:"🔷",description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer · 5 uses per match"},
   {level:3,name:"Gemini",icon:"♜",description:"A tricky opponent with a surprise up its sleeve.",reward:"Gun"},
   {level:4,name:"ChatGPT",icon:"🤖",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS"},
-  {level:5,name:"Mittens",icon:"🐈",description:"No cheats. Just terrifying chess strength.",reward:"Body Swap"},
+  {level:5,name:"Mittens",icon:"🐈",description:"Uses the Chess.com Mittens sprite, including in Coaches. No cheats. Just terrifying chess strength.",reward:"Body Swap"},
   {level:6,name:"Knightmare",icon:"♞",description:"Survive the challenge and keep your pieces moving.",reward:"Double Jump"},
   {level:10,name:"Wilson",icon:"👑",description:"The Level 10 boss. A 3500-ELO challenge.",reward:"Laser Queen"}
 ];
