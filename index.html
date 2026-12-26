@@ -11,6 +11,7 @@
   <script src="game.js?v=playable-chess-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="auth.js?v=infinite-developer-coins-v1" defer></script>
+  <script src="shop.js?v=cheat-shop-v1" defer></script>
   <script src="matchmaking.js?v=approval-matchmaking-v1" defer></script>
   <script src="cookie-consent.js?v=cookie-consent-v1" defer></script>
 </head>
@@ -24,6 +25,7 @@
       <button class="nav-link" data-screen="bosses">Bosses</button>
       <button class="nav-link" data-screen="profiles">Profiles</button>
       <button class="nav-link" data-screen="spin">Daily Spin</button>
+      <button class="nav-link" data-screen="shop">Shop</button>
       <button class="nav-link" data-screen="account">Account</button>
     </nav>
   </header>
@@ -107,6 +109,19 @@
       </div>
     </section>
 
+
+    <section id="shop" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">BUILD YOUR CHAOS LOADOUT</div>
+        <h2>CHEAT SHOP</h2>
+        <p>Permanent cheat unlocks. Buy once, keep them on your account.</p>
+      </div>
+      <div class="shop-wallet"><span>YOUR COINS</span><strong id="shop-balance">—</strong></div>
+      <p class="shop-status" id="shop-status" role="status">Loading shop…</p>
+      <div class="shop-grid" id="shop-grid"></div>
+      <p class="shop-note">Daily Spin rewards are not sold here. Cheat unlocks are saved to your player profile.</p>
+      <button class="button secondary back-home" data-screen="home">← BACK</button>
+    </section>
 
     <section id="game" class="screen">
       <div class="section-heading game-heading">
