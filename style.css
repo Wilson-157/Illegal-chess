@@ -231,3 +231,9 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .account-edit-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .account-edit-heading h3{margin:0}
 @media(max-width:420px){.account-main-actions{flex-direction:column}.account-summary-avatar{width:64px;height:64px;flex-basis:64px}}
+
+/* Server-verified developer identity */
+.account-name-line,.profile-name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profile-name-line h3{margin:0}
+.verified-developer-badge{display:inline-flex;align-items:center;gap:4px;width:max-content;padding:4px 7px;border:1px solid #8c78ff88;border-radius:999px;background:#8c78ff18;color:#c9bdff;font:800 9px Inter,sans-serif;letter-spacing:.55px;white-space:nowrap}
+.account-name-line .verified-developer-badge{font-size:9px}
