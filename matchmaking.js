@@ -4,7 +4,7 @@
   const SUPABASE_URL = "https://diuvhrkpsjjxmhtckugs.supabase.co";
   const SUPABASE_KEY = "sb_publishable_JdN7myla_2KN1PaeYN_EuQ_cMQyTWzf";
   if (!window.supabase?.createClient) return;
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const db = window.illegalChessSupabase || window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const style = document.createElement("style");
   style.textContent = `
