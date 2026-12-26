@@ -22,6 +22,7 @@
   const accountEditPanel = document.getElementById("account-edit-panel");
   const cancelAccountEditButton = document.getElementById("cancel-account-edit");
   const summaryName = document.getElementById("account-summary-name");
+  const accountDeveloperBadge = document.getElementById("account-developer-badge");
   const summaryAvatarImage = document.getElementById("account-summary-avatar-image");
   const summaryAvatarFallback = document.getElementById("account-summary-avatar-fallback");
   let authMode = "signup";
@@ -85,7 +86,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats,avatar_url")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,avatar_url,is_developer")
       .eq("user_id", user.id)
       .single();
 
@@ -97,6 +98,7 @@
     nameInput.value = data.display_name || "Player";
     savedDisplayName = nameInput.value;
     if (summaryName) summaryName.textContent = savedDisplayName;
+    if (accountDeveloperBadge) accountDeveloperBadge.hidden = data.is_developer !== true;
     setAvatar(data.avatar_url, data.display_name || "Player");
     setSummaryAvatar(data.avatar_url, data.display_name || "Player");
     document.getElementById("account-player-id").textContent = data.player_id;
@@ -262,15 +264,24 @@
       }
       const details = document.createElement("div");
       details.className = "profile-player-details";
+      const nameRow = document.createElement("div");
+      nameRow.className = "profile-name-line";
       const name = document.createElement("h3");
       name.textContent = profile.display_name || "Player";
+      nameRow.appendChild(name);
+      if (profile.is_developer === true) {
+        const devBadge = document.createElement("span");
+        devBadge.className = "verified-developer-badge";
+        devBadge.textContent = "✓ VERIFIED DEVELOPER";
+        nameRow.appendChild(devBadge);
+      }
       const id = document.createElement("p");
       id.className = "profile-player-id";
       id.textContent = profile.player_id || "ID unavailable";
       const level = document.createElement("span");
       level.className = "profile-level";
       level.textContent = "♛ BOSS LEVEL " + String(profile.boss_level || 1);
-      details.append(name, id, level);
+      details.append(nameRow, id, level);
       card.append(avatar, details);
       profilesGrid.appendChild(card);
     });
