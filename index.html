@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="style.css?v=chatgpt-black-white1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="game.js?v=playable-chess-v1" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="auth.js?v=accounts-v1" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -19,6 +21,7 @@
       <button class="nav-link active" data-screen="home">Home</button>
       <button class="nav-link" data-screen="bosses">Bosses</button>
       <button class="nav-link" data-screen="spin">Daily Spin</button>
+      <button class="nav-link" data-screen="account">Account</button>
     </nav>
   </header>
 
@@ -146,6 +149,41 @@
         <h2 id="challenge-title">COMING SOON</h2>
         <p id="challenge-copy">This boss battle is being prepared.</p>
         <button class="button secondary" data-screen="levels">← LEVEL SELECT</button>
+      </div>
+    </section>
+    <section id="account" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">PLAYER PROFILE</div>
+        <h2>YOUR ACCOUNT</h2>
+        <p>Sign in with Google to keep your player profile available across devices.</p>
+      </div>
+      <div class="account-card">
+        <div id="account-signed-out">
+          <button class="button primary account-google-button" id="google-signin" type="button">CONTINUE WITH GOOGLE</button>
+          <p class="account-message" id="auth-message" role="status">Your player profile will be created automatically after your first sign-in.</p>
+        </div>
+        <div id="account-signed-in" hidden>
+          <div class="account-welcome">
+            <span class="account-label">SIGNED IN AS</span>
+            <strong id="account-email">Player</strong>
+          </div>
+          <label class="account-label" for="account-display-name">DISPLAY NAME</label>
+          <div class="account-name-row">
+            <input id="account-display-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your display name">
+            <button class="button secondary" id="save-display-name" type="button">SAVE</button>
+          </div>
+          <p class="account-message" id="profile-message" role="status"></p>
+          <div class="account-stats">
+            <div><span class="account-label">PLAYER ID</span><strong id="account-player-id">—</strong></div>
+            <div><span class="account-label">COINS</span><strong id="account-coins">0</strong></div>
+            <div><span class="account-label">BOSS LEVEL</span><strong id="account-boss-level">1</strong></div>
+          </div>
+          <div class="account-cheats">
+            <span class="account-label">UNLOCKED CHEATS</span>
+            <p id="account-unlocked-cheats">None yet</p>
+          </div>
+          <button class="button secondary account-signout" id="google-signout" type="button">SIGN OUT</button>
+        </div>
       </div>
     </section>
   </main>
