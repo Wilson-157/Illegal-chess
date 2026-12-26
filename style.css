@@ -43,3 +43,23 @@ h1,h2{font-family:Orbitron,Inter,sans-serif;margin:18px 0;letter-spacing:-2px}h1
 footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px solid #ffffff10;display:flex;justify-content:space-between;color:#65708f;font:700 9px Orbitron;letter-spacing:1px}
 @media(max-width:760px){.topbar{height:auto;min-height:68px;padding:14px 17px;align-items:flex-start;gap:10px;flex-direction:column}.topbar nav{width:100%;justify-content:space-between}.nav-link{padding:9px 10px;font-size:11px}main{padding:16px}#home.active{grid-template-columns:1fr;padding:35px 0 20px;gap:22px}.hero{padding:0}h1{font-size:64px}.hero-stats{margin-top:30px}.feature-panel{max-width:480px;margin:auto;width:100%}.boss-grid,.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.boss-card{padding:14px}.boss-card p{min-height:55px}.section-heading{padding:30px 0 20px}footer{padding:18px;gap:10px;font-size:8px}}
 @media(max-width:390px){.boss-grid,.level-grid{grid-template-columns:1fr}.hero-actions .button{width:100%}.hero-stats{gap:24px}.secret-event{padding:18px}.event-rules{flex-direction:column}.event-rules span{text-align:center}}
+
+
+/* Boss selection */
+.boss-select-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.boss-select-card{position:relative;min-height:150px;padding:18px 14px;border:1px solid #303957;border-radius:15px;background:linear-gradient(145deg,#151b30,#0d1222);color:var(--text);text-align:left;cursor:pointer;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s,background .2s}
+.boss-select-card:hover{transform:translateY(-3px);border-color:#9b7bff88}
+.boss-select-card.selected{border-color:#b69aff;box-shadow:0 0 0 1px #a78bfa,0 0 18px #8b5cf6aa,0 0 42px #8b5cf655,inset 0 0 22px #8b5cf622;background:linear-gradient(145deg,#251b46,#111629)}
+.boss-select-card .boss-level{display:block;font:700 9px Orbitron,sans-serif;letter-spacing:1.4px;color:var(--cyan);margin-bottom:13px}
+.boss-select-card .boss-select-name{display:block;font:800 14px Orbitron,sans-serif;line-height:1.35}
+.boss-select-card .boss-select-reward{display:block;color:#b9a8ff;font-size:10px;margin-top:10px;line-height:1.4}
+.boss-select-card .select-indicator{position:absolute;right:12px;top:12px;width:8px;height:8px;border-radius:50%;background:#66708d}
+.boss-select-card.selected .select-indicator{background:#c4b5fd;box-shadow:0 0 12px #a78bfa}
+.boss-intro-panel{max-width:680px;margin:22px auto 0;padding:25px;border:1px solid #8b5cf655;border-radius:18px;background:linear-gradient(135deg,#17142d,#101629 70%);box-shadow:0 15px 50px #0005;text-align:center}
+.intro-kicker{font:700 9px Orbitron,sans-serif;letter-spacing:2px;color:var(--cyan)}
+.boss-intro-panel h3{font:800 clamp(19px,4vw,27px) Orbitron,sans-serif;margin:13px 0}
+.boss-intro-panel p{max-width:520px;margin:0 auto 14px;color:#e0dcf5;font-size:14px;line-height:1.7;min-height:48px}
+.intro-reward{color:#bba8ff;font-size:11px;font-weight:800;letter-spacing:.5px;margin:0 0 18px}
+#selected-boss-play:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5);transform:none}
+@media(max-width:760px){.boss-select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.boss-select-card{min-height:130px;padding:15px 12px}.boss-intro-panel{padding:20px 15px}}
+@media(max-width:360px){.boss-select-grid{grid-template-columns:1fr}}
