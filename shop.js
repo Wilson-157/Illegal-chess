@@ -131,6 +131,7 @@
         profile_missing:"Your player profile could not be found."
       };
       setStatus(messages[data?.reason] || "Purchase could not be completed.", true);
+      if (data?.reason === "not_enough_coins" && typeof window.openCoinStore === "function") window.openCoinStore();
       return;
     }
     coins = Number(data.coins || 0);
