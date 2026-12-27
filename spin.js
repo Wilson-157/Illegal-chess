@@ -128,7 +128,7 @@
       result.textContent = "YOU GOT: " + String(data.reward || "A REWARD").toUpperCase() + "!";
       const accountCoins = document.getElementById("account-coins");
       if (accountCoins && Number.isFinite(Number(data.coins))) {
-        accountCoins.textContent = Number(data.coins).toLocaleString();
+        accountCoins.textContent = accountCoins.textContent === "∞" ? "∞" : Number(data.coins).toLocaleString();
       }
       const accountCheats = document.getElementById("account-unlocked-cheats");
       if (accountCheats && Array.isArray(data.unlocked_cheats)) {
