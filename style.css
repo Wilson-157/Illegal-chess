@@ -307,3 +307,5 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .profiles-toolbar input{border-radius:11px;border:1px solid var(--line);background:#0d1222;color:var(--text);padding:13px 15px;outline:none}
 .profiles-toolbar input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,123,255,.12)}
 @media(max-width:480px){.profile-player-card{padding:13px 11px;gap:10px}.profile-player-avatar{flex-basis:42px;width:42px;height:42px}}
+
+.profile-player-stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.profile-coins{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #d9ad4a33;border-radius:7px;background:#d9ad4a12;color:#f2d38a;font:700 9px Orbitron,sans-serif;letter-spacing:.4px}.profile-level{display:inline-flex;align-items:center}
