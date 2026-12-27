@@ -14,6 +14,7 @@
   <script src="coin-balance.js?v=live-wallet-v1" defer></script>
   <script src="spin.js?v=coin-icon-v1" defer></script>
   <script src="shop.js?v=shop-non-boss-cheats-v1" defer></script>
+  <script src="puzzle.js?v=illegal-puzzles-v1" defer></script>
   <script src="matchmaking.js?v=approval-matchmaking-v1" defer></script>
   <script src="cookie-consent.js?v=cookie-consent-v1" defer></script>
 </head>
@@ -27,6 +28,7 @@
       <button class="nav-link" data-screen="bosses">Bosses</button>
       <button class="nav-link" data-screen="profiles">Profiles</button>
       <button class="nav-link" data-screen="spin">Daily Spin</button>
+      <button class="nav-link" data-screen="puzzles">Puzzles</button>
       <button class="nav-link" data-screen="shop">Shop</button>
       <button class="nav-link" data-screen="account">Account</button>
     </nav>
@@ -127,6 +129,38 @@
       <p class="shop-status" id="shop-status" role="status">Loading shop…</p>
       <div class="shop-grid" id="shop-grid"></div>
       <p class="shop-note">Daily Spin rewards are not sold here. Cheat unlocks are saved to your player profile.</p>
+      <button class="button secondary back-home" data-screen="home">← BACK</button>
+    </section>
+
+
+    <section id="puzzles" class="screen">
+      <div class="section-heading">
+        <div class="eyebrow">THINK FAST. PLAY SMART.</div>
+        <h2>ILLEGAL PUZZLES</h2>
+        <p>Solve chess challenges, collect coins, and sharpen your tactics.</p>
+      </div>
+      <div class="puzzle-progress" id="puzzle-progress">3 puzzles · 0 solved</div>
+      <div class="puzzle-layout">
+        <div class="puzzle-list" id="puzzle-list" aria-label="Choose a puzzle"></div>
+        <div class="puzzle-play-area">
+          <div class="puzzle-board-wrap">
+            <div id="puzzle-board" class="chess-board puzzle-board" role="group" aria-label="Chess puzzle board"></div>
+          </div>
+          <div class="puzzle-details">
+            <div class="puzzle-kicker">CURRENT CHALLENGE</div>
+            <h3 id="puzzle-title">ROOK RAID</h3>
+            <p id="puzzle-prompt">White to move. Capture the exposed black queen.</p>
+            <p id="puzzle-status" class="puzzle-status" role="status" aria-live="polite">YOUR MOVE</p>
+            <p id="puzzle-hint" class="puzzle-hint" hidden></p>
+            <div class="puzzle-actions">
+              <button class="button secondary" id="puzzle-hint-button" type="button">SHOW HINT</button>
+              <button class="button secondary" id="puzzle-reset-button" type="button">↻ RESET</button>
+              <button class="button primary" id="puzzle-claim-button" type="button" hidden disabled>CLAIM 25 COINS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="shop-note">Each puzzle rewards 25 coins once per account. Solve freely; sign in to save your reward.</p>
       <button class="button secondary back-home" data-screen="home">← BACK</button>
     </section>
 
