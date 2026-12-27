@@ -13,7 +13,7 @@
       hint:"The queen needs protection. Check which squares your king already controls.",
       prompt:"WHITE TO MOVE · Find the queen move that mates." },
     { id:"rook-lock", title:"ROOK LOCKDOWN", difficulty:"HARD", reward:75,
-      fen:"7k/8/6B1/8/8/8/8/5K1R w - - 0 1", from:"h1", to:"h7",
+      fen:"7k/5K2/6B1/8/8/8/8/7R w - - 0 1", from:"h1", to:"h7",
       hint:"The rook can give check next to the king. Make sure that square is protected.",
       prompt:"WHITE TO MOVE · Deliver checkmate with your rook." }
   ];
