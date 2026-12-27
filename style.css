@@ -293,3 +293,17 @@ nav{flex-wrap:wrap;justify-content:flex-end}
   .odds div:first-child{border-radius:14px 14px 0 0}
   .odds div:last-child{border-radius:0 0 14px 14px}
 }
+
+
+/* Consistent card depth and interaction states */
+.boss-card,.profile-player-card,.shop-card,.level-card,.boss-select-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.boss-card:hover,.profile-player-card:hover,.shop-card:hover,.level-card:hover,.boss-select-card:hover{transform:translateY(-3px);border-color:rgba(155,123,255,.62);box-shadow:0 15px 38px rgba(0,0,0,.24),0 0 24px rgba(139,92,246,.08)}
+.profile-player-card{border-radius:15px;background:linear-gradient(145deg,rgba(25,31,55,.96),rgba(13,18,34,.96))}
+.shop-card{position:relative;overflow:hidden}
+.shop-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--purple),var(--cyan),transparent);opacity:.55}
+.account-card{border-color:rgba(155,123,255,.3);background:radial-gradient(circle at 100% 0%,rgba(103,232,249,.07),transparent 32%),linear-gradient(145deg,#171d35,#0d1120)}
+.account-stats>div{background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border-color:rgba(255,255,255,.09)}
+.account-stats strong{font-size:clamp(12px,2vw,16px)}
+.profiles-toolbar input{border-radius:11px;border:1px solid var(--line);background:#0d1222;color:var(--text);padding:13px 15px;outline:none}
+.profiles-toolbar input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(155,123,255,.12)}
+@media(max-width:480px){.profile-player-card{padding:13px 11px;gap:10px}.profile-player-avatar{flex-basis:42px;width:42px;height:42px}}
