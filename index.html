@@ -7,7 +7,7 @@
   <meta name="description" content="ILLEGAL CHESS — Break every rule.">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2170127185288081" crossorigin="anonymous"></script>
   <title>ILLEGAL CHESS</title>
-  <link rel="stylesheet" href="style.css?v=ad-slot-v1">
+  <link rel="stylesheet" href="style.css?v=no-ads-prompt-v1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="game.js?v=boss-coin-rewards-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
@@ -20,6 +20,7 @@
   <script src="community-puzzles.js?v=visual-board-editor-v1" defer></script>
   <script src="matchmaking.js?v=approval-matchmaking-v1" defer></script>
   <script src="cookie-consent.js?v=cookie-consent-v1" defer></script>
+  <script src="no-ads.js?v=no-ads-prompt-v1" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -348,9 +349,26 @@
     </div>
   </dialog>
   <aside class="site-ad-slot" aria-label="Advertisement">
+    <button class="site-ad-close" id="site-ad-close" type="button" aria-label="See lifetime ad-free option" title="Remove ads">×</button>
     <span class="site-ad-label">ADVERTISEMENT</span>
     <div class="site-ad-placeholder">Ad space · Ads will appear here</div>
   </aside>
+  <dialog id="no-ads-dialog" class="no-ads-dialog" aria-labelledby="no-ads-title">
+    <div class="no-ads-head">
+      <div><span class="eyebrow">ILLEGAL CHESS EXTRAS</span><h2 id="no-ads-title">PLAY WITHOUT ADS</h2></div>
+      <button class="no-ads-close" id="no-ads-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p>Enjoy ILLEGAL CHESS without website advertisements.</p>
+    <div class="no-ads-price"><strong>US$2.99</strong><span>ONE-TIME · LIFETIME</span></div>
+    <ul class="no-ads-benefits">
+      <li>Removes ads across ILLEGAL CHESS</li>
+      <li>No subscription or renewal</li>
+      <li>All gameplay stays free</li>
+    </ul>
+    <p class="no-ads-status" id="no-ads-status" role="status">Checkout isn't connected yet. No payment will be taken.</p>
+    <button class="button primary no-ads-buy" id="no-ads-buy" type="button" disabled>CHECKOUT COMING SOON</button>
+    <button class="button secondary no-ads-later" id="no-ads-later" type="button">NOT NOW</button>
+  </dialog>
   <footer><span>ILLEGAL CHESS</span><span>BREAK EVERY RULE. ♟</span></footer>
 </body>
 </html>
