@@ -11,6 +11,7 @@
   <script src="game.js?v=boss-coin-rewards-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="auth.js?v=coin-icon-v1" defer></script>
+  <script src="coin-balance.js?v=live-wallet-v1" defer></script>
   <script src="spin.js?v=coin-icon-v1" defer></script>
   <script src="shop.js?v=shop-non-boss-cheats-v1" defer></script>
   <script src="matchmaking.js?v=approval-matchmaking-v1" defer></script>
@@ -30,6 +31,11 @@
       <button class="nav-link" data-screen="account">Account</button>
     </nav>
   </header>
+  <aside class="coin-balance-bar" id="coin-balance-bar" aria-label="Your current coin balance" aria-live="polite">
+    <span class="coin-balance-label">YOUR COINS</span>
+    <span class="coin-symbol" aria-hidden="true"></span>
+    <strong id="coin-balance-value">—</strong>
+  </aside>
 
   <main>
     <section id="home" class="screen active">
