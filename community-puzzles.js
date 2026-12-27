@@ -4,14 +4,14 @@
   if (!root || !window.Chess) return;
 
   const featured = {
-    id: "queens-party",
-    title: "THE QUEENS PARTY",
+    id: "knight-three-queens",
+    title: "KNIGHT'S THREE-QUEEN RAID",
     author_name: "ILLEGAL CHESS",
-    description: "Two queens. One trapped king. Coordinate the queens and finish the game.",
-    fen: "7k/8/5KQ1/5Q2/8/8/8/8 w - - 0 1",
-    solution_from: "g6",
-    solution_to: "g7",
-    hint: "Move the queen on g6 to g7. The queen on f5 covers the escape route once g6 is clear."
+    description: "One knight. Three enemy queens. Capture all three in exactly five moves. Only one capture order works.",
+    fen: "k7/8/6q1/2q5/8/1q6/8/N6K w - - 0 1",
+    solution_line: ["a1b3", "b3c5", "c5d7", "d7f8", "f8g6"],
+    target_squares: ["b3", "c5", "g6"],
+    hint: "Find the only order that lets the knight capture all three queens: first b3, then c5, then g6. Two moves between captures are needed."
   };
 
   const pieceUrls = {
@@ -101,7 +101,7 @@
     $("community-solver").hidden = false;
     $("community-solver-title").textContent = puzzle.title;
     $("community-solver-description").textContent = puzzle.description || ("Published by " + (puzzle.author_name || "Player"));
-    $("community-solver-status").textContent = "FIND THE CHECKMATE MOVE";
+    $("community-solver-status").textContent = puzzle.solution_line ? "CAPTURE ALL 3 QUEENS IN 5 KNIGHT MOVES" : "FIND THE CHECKMATE MOVE";
     $("community-solver-status").classList.remove("puzzle-success","puzzle-error");
     $("community-solver-hint").hidden = true;
     $("community-solver-hint").textContent = puzzle.hint || "No hint for this puzzle.";
@@ -116,6 +116,43 @@
       const legal = game.moves({square:selected,verbose:true}).some(m=>m.to===square);
       if (legal) {
         const from = selected;
+        if (active.solution_line) {
+          const expected = active.solution_line[game.history().length];
+          const attempted = from + square;
+          if (attempted !== expected) {
+            $("community-solver-status").textContent = "Wrong route! Find the only capture order.";
+            $("community-solver-status").classList.add("puzzle-error");
+            selected = null;
+            renderBoard();
+            return;
+          }
+          const played = game.move({from,to:square});
+          selected = null;
+          if (!played) {
+            $("community-solver-status").textContent = "That move is not legal. Try again.";
+            $("community-solver-status").classList.add("puzzle-error");
+            renderBoard();
+            return;
+          }
+          const progress = game.history().length;
+          const captured = active.target_squares.filter(sq => !game.get(sq)).length;
+          if (progress === active.solution_line.length) {
+            if (captured === 3 && game.get("g6")?.type === "n" && game.get("g6")?.color === "w") {
+              isSolved = true;
+              $("community-solver-status").textContent = "THREE QUEENS CAPTURED! RAID COMPLETE. ♞";
+              $("community-solver-status").classList.add("puzzle-success");
+            } else {
+              game.undo();
+              $("community-solver-status").textContent = "Not quite. Reset and try again.";
+              $("community-solver-status").classList.add("puzzle-error");
+            }
+          } else {
+            $("community-solver-status").textContent = progress + "/5 MOVES · " + captured + "/3 QUEENS CAPTURED";
+            $("community-solver-status").classList.remove("puzzle-error");
+          }
+          renderBoard();
+          return;
+        }
         if (from===active.solution_from && square===active.solution_to) {
           game.move({from,to:square});
           selected = null;
