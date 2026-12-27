@@ -83,6 +83,7 @@ let pendingPromotion=null;
 let boardFlipped=false;
 let twoPlayerMode=false;
 let botThinking=false;
+let bossRewardRequested=false;
 const chessBoard=document.getElementById("chess-board");
 const gameStatus=document.getElementById("game-status");
 const gameTurn=document.getElementById("game-turn");
@@ -107,11 +108,37 @@ const pieceFallback={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"�
 const files="abcdefgh";
 function squareName(row,col){return files[col]+(8-row);}
 function clearPromotion(){pendingPromotion=null;promotionPanel.hidden=true;promotionOptions.innerHTML="";}
+async function claimBossVictoryReward(level){
+  const db=window.illegalChessSupabase;
+  if(!db)return;
+  const {data,error}=await db.rpc("claim_boss_victory",{p_boss_level:level});
+  if(error){
+    gameStatus.textContent += " · Reward could not be saved.";
+    return;
+  }
+  if(data?.ok){
+    const amount=Number(data.coins_awarded||0);
+    gameStatus.textContent += " · +" + amount.toLocaleString() + " coins!";
+    const accountCoins=document.getElementById("account-coins");
+    if(accountCoins && accountCoins.textContent!=="∞" && Number.isFinite(Number(data.coins))){
+      accountCoins.textContent=Number(data.coins).toLocaleString();
+    }
+  }else if(data?.reason==="already_claimed"){
+    gameStatus.textContent += " · Victory reward already claimed.";
+  }else{
+    gameStatus.textContent += " · Reward unavailable.";
+  }
+}
 function updateMatchStatus(){
   if(!chessGame)return;
   if(chessGame.in_checkmate()){
+    const playerWon = !twoPlayerMode && chessGame.turn()==="b";
     gameStatus.textContent="Checkmate — "+(chessGame.turn()==="w"?"Black":"White")+" wins!";
     gameTurn.textContent="MATCH OVER";
+    if(playerWon && selectedBoss && !bossRewardRequested){
+      bossRewardRequested=true;
+      claimBossVictoryReward(selectedBoss.level);
+    }
   }else if(chessGame.in_stalemate()||chessGame.in_draw()){
     gameStatus.textContent="Draw game";
     gameTurn.textContent="MATCH OVER";
@@ -280,6 +307,7 @@ function startMatch(){
     return;
   }
   chessGame=new window.Chess();
+  bossRewardRequested=false;
   selectedSquare=null;
   boardFlipped=false;
   botThinking=false;
