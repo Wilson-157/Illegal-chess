@@ -6,7 +6,7 @@ const wilsonArt = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg
 
 const bosses = [
   {level:1,name:"GothamChess",icon:"♛",sprite:"https://images.chesscomfiles.com/uploads/v1/user/99160738.5f902cbb.160x160o.367c1d9b4a8d.png",description:"The official Chess.com GothamChess-Bot portrait. He plays fairly and never cheats.",reward:"Queen Spawner",quote:"Chatgpt has did 999 blunders today, can you do more than him?"},
-  {level:2,name:"Geo",icon:"◆",sprite:geoArt,description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer · 5 uses per match",quote:"You thought this board was safe? Watch your step!"},
+  {level:2,name:"Geo",icon:"◆",sprite:geoArt,description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer — both block types",quote:"You thought this board was safe? Watch your step!"},
   {level:3,name:"Gemini",icon:"✦",description:"Gemini’s official four-point sparkle logo.",reward:"Gun",quote:"I've calculated your next move. Have you?"},
   {level:4,name:"ChatGPT",icon:"✦",sprite:"https://upload.wikimedia.org/wikipedia/commons/6/66/OpenAI_logo_2025_%28symbol%29.svg",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
   {level:5,name:"Mittens",icon:"♟",sprite:"https://images.chesscomfiles.com/uploads/v1/chess_term/a67304b0-af01-11ed-b067-65a46aef286f.30b6b71e.630x354o.3ff51f34566f%402x.png",description:"The Chess.com Mittens cat portrait. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
