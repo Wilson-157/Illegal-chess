@@ -355,3 +355,37 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .puzzle-actions .button{padding:11px 12px;font-size:9px}
 .puzzle-actions #puzzle-claim-button{flex-basis:100%}
 @media(max-width:760px){.puzzle-layout{grid-template-columns:1fr}.puzzle-list{display:grid;grid-template-columns:1fr}.puzzle-play-area{grid-template-columns:1fr}.puzzle-board-wrap{max-width:min(100%,420px)}.puzzle-details{width:100%}}
+
+
+/* Puzzle UI refinement */
+.puzzle-layout{grid-template-columns:minmax(205px,.62fr) minmax(0,1.7fr);gap:22px}
+.puzzle-list{gap:11px}
+.puzzle-choice{position:relative;min-height:82px;padding:13px 14px;gap:12px;border:1px solid #ffffff16;border-radius:15px;background:linear-gradient(135deg,#1a2039 0%,#101526 100%);box-shadow:0 7px 20px #0002;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.puzzle-choice:hover{transform:translateY(-2px);border-color:#9b7bff88;box-shadow:0 12px 26px #0004}
+.puzzle-choice:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+.puzzle-choice.selected{border-color:#a78bfa;background:linear-gradient(135deg,#302451 0%,#171b32 100%);box-shadow:inset 3px 0 #b69aff,0 0 0 1px #9b7bff35,0 12px 25px #0003}
+.puzzle-choice-number{flex-basis:39px;width:39px;height:39px;border:1px solid #b69aff44;border-radius:12px;background:#9b7bff20;color:#e1d5ff;font-size:12px}
+.puzzle-choice-copy{gap:7px}
+.puzzle-choice-copy strong{font-size:10px;line-height:1.35;letter-spacing:.45px}
+.puzzle-choice-copy small{font-size:8px;letter-spacing:.8px}
+.puzzle-choice-reward{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto;color:#f5d77a;font:800 13px Orbitron,sans-serif;white-space:nowrap}
+.puzzle-choice-reward small{margin-top:3px;color:#a9a2bd;font:700 7px Inter,sans-serif;letter-spacing:1px}
+.puzzle-play-area{gap:22px;padding:clamp(13px,2vw,22px);border-color:#8b78bd55;box-shadow:0 16px 42px #0003}
+.puzzle-board-wrap{max-width:500px}
+.puzzle-board{border:3px solid #2b3048;box-shadow:0 12px 30px #0005}
+.puzzle-details{padding:6px 2px}
+.puzzle-details h3{font-size:clamp(16px,2vw,21px);letter-spacing:.5px}
+.puzzle-details>p{font-size:13px}
+.puzzle-status{font-size:10px;letter-spacing:.25px}
+.puzzle-actions{gap:9px}
+.puzzle-actions .button{min-height:43px;padding:12px 14px;border-radius:10px;font-size:9px;letter-spacing:.6px}
+.puzzle-actions .button:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+.puzzle-actions #puzzle-claim-button{min-height:46px}
+@media(max-width:760px){
+ .puzzle-layout{grid-template-columns:1fr;gap:14px}
+ .puzzle-list{display:grid;grid-template-columns:1fr;gap:9px}
+ .puzzle-choice{min-height:72px}
+ .puzzle-play-area{grid-template-columns:1fr;gap:15px;padding:12px}
+ .puzzle-details{padding:4px}
+ .puzzle-actions .button{flex:1 1 auto}
+}
