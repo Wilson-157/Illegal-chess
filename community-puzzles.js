@@ -35,8 +35,16 @@
         <input id="community-title" maxlength="40" value="My chess puzzle" placeholder="Give it a name">
         <label for="community-description">DESCRIPTION</label>
         <input id="community-description" maxlength="180" placeholder="What is the challenge?">
-        <label for="community-fen">POSITION (FEN)</label>
-        <textarea id="community-fen" rows="3" spellcheck="false" placeholder="Paste a chess position in FEN format"></textarea>
+        <label>BUILD THE BOARD</label>
+        <div class="community-piece-tools" id="community-piece-tools" aria-label="Choose a piece to place"></div>
+        <div class="community-board-editor-wrap"><div id="community-editor-board" class="chess-board puzzle-board community-editor-board" role="group" aria-label="Custom puzzle board editor"></div></div>
+        <div class="community-board-tools">
+          <label for="community-turn">SIDE TO MOVE</label>
+          <select id="community-turn"><option value="w">White</option><option value="b">Black</option></select>
+          <button class="button secondary" id="community-clear-board" type="button">CLEAR BOARD</button>
+          <button class="button secondary" id="community-reset-board" type="button">RESET BOARD</button>
+        </div>
+        <textarea id="community-fen" rows="2" spellcheck="false" aria-label="Generated FEN" readonly></textarea>
         <div class="community-coordinate-row">
           <div><label for="community-from">MOVE FROM</label><input id="community-from" maxlength="2" value="g6" placeholder="g6"></div>
           <div><label for="community-to">MOVE TO</label><input id="community-to" maxlength="2" value="g7" placeholder="g7"></div>
@@ -265,6 +273,46 @@
     });
   }
 
+
+  // Visual board editor: select a piece, then click a square to place it.
+  let editorBoard=Array.from({length:8},()=>Array(8).fill(null));
+  let editorTurn="w",editorTool="wK";
+  const toolCodes=["wK","wQ","wR","wB","wN","wP","bK","bQ","bR","bB","bN","bP","erase"];
+  const toolNames={wK:"White king",wQ:"White queen",wR:"White rook",wB:"White bishop",wN:"White knight",wP:"White pawn",bK:"Black king",bQ:"Black queen",bR:"Black rook",bB:"Black bishop",bN:"Black knight",bP:"Black pawn",erase:"Erase piece"};
+  function editorFen(){
+    const rows=editorBoard.map(rank=>{let out="",empty=0;rank.forEach(piece=>{if(!piece)empty++;else{if(empty){out+=empty;empty=0;}out+=piece.color==="w"?piece.type.toUpperCase():piece.type;}});if(empty)out+=empty;return out;});
+    return rows.join("/")+" "+editorTurn+" - - 0 1";
+  }
+  function syncEditorFen(){$("community-fen").value=editorFen();}
+  function renderEditorBoard(){
+    const el=$("community-editor-board");if(!el)return;el.replaceChildren();
+    editorBoard.forEach((rank,row)=>rank.forEach((piece,col)=>{
+      const square=files[col]+(8-row),button=document.createElement("button");
+      button.type="button";button.className="chess-square "+((row+col)%2===0?"light":"dark");
+      button.setAttribute("aria-label",square+(piece?" "+(piece.color==="w"?"White ":"Black ")+piece.type:" empty"));
+      if(piece){const code=piece.color+piece.type.toUpperCase(),img=document.createElement("img");img.className="chess-piece";img.alt="";
+        img.src="https://images.chesscomfiles.com/chess-themes/pieces/neo/150/"+pieceUrls[code]+".png";
+        img.onerror=()=>{const span=document.createElement("span");span.className="piece-fallback";span.textContent=glyphs[code];img.replaceWith(span);};button.appendChild(img);}
+      if(col===0){const n=document.createElement("span");n.className="square-coordinate rank-coordinate";n.textContent=String(8-row);button.appendChild(n);}
+      if(row===7){const n=document.createElement("span");n.className="square-coordinate file-coordinate";n.textContent=files[col];button.appendChild(n);}
+      button.addEventListener("click",()=>{editorBoard[row][col]=editorTool==="erase"?null:{color:editorTool[0],type:editorTool[1].toLowerCase()};syncEditorFen();renderEditorBoard();});
+      el.appendChild(button);
+    }));
+  }
+  function setEditorBoard(fen){
+    try{const position=new window.Chess(fen);editorBoard=position.board().map(rank=>rank.map(piece=>piece?{color:piece.color,type:piece.type}:null));editorTurn=position.turn();}
+    catch{editorBoard=Array.from({length:8},()=>Array(8).fill(null));editorBoard[7][4]={color:"w",type:"k"};editorBoard[0][4]={color:"b",type:"k"};editorTurn="w";}
+    $("community-turn").value=editorTurn;syncEditorFen();renderEditorBoard();
+  }
+  toolCodes.forEach(code=>{const button=document.createElement("button");button.type="button";button.className="community-piece-tool";
+    button.dataset.piece=code;button.textContent=code==="erase"?"⌫ ERASE":glyphs[code];button.title=toolNames[code];button.setAttribute("aria-label",toolNames[code]);
+    button.addEventListener("click",()=>{editorTool=code;$("community-piece-tools").querySelectorAll("button").forEach(item=>item.classList.toggle("selected",item===button));});
+    $("community-piece-tools").appendChild(button);
+  });
+  $("community-turn").addEventListener("change",event=>{editorTurn=event.target.value;syncEditorFen();});
+  $("community-clear-board").addEventListener("click",()=>{editorBoard=Array.from({length:8},()=>Array(8).fill(null));syncEditorFen();renderEditorBoard();});
+  $("community-reset-board").addEventListener("click",()=>{editorBoard=Array.from({length:8},()=>Array(8).fill(null));editorBoard[7][4]={color:"w",type:"k"};editorBoard[0][4]={color:"b",type:"k"};editorTurn="w";$("community-turn").value="w";syncEditorFen();renderEditorBoard();});
+
   function validatePuzzle() {
     const puzzle = {
       title:$("community-title").value.trim(),
@@ -321,7 +369,8 @@
   $("community-refresh").addEventListener("click",loadCommunity);
   $("community-show-hint").addEventListener("click",()=>{$("community-solver-hint").hidden=!$("community-solver-hint").hidden;});
   $("community-reset").addEventListener("click",()=>{if(active) startPuzzle(active);});
-  $("community-fen").value=featured.fen;
+  setEditorBoard("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
+  $("community-piece-tools").querySelector('[data-piece="wK"]')?.classList.add("selected");
   $("community-from").value=featured.solution_from;
   $("community-to").value=featured.solution_to;
   $("community-title").value=featured.title;
