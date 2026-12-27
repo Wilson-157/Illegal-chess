@@ -58,6 +58,7 @@
   const $ = id => document.getElementById(id);
   const client = () => window.illegalChessSupabase || null;
   let active = null, game = null, selected = null, isSolved = false;
+  let currentUserId = null;
 
   function setMessage(message, error=false) {
     $("community-message").textContent = message;
@@ -175,15 +176,50 @@
     renderBoard();
   }
 
-  function addCard(puzzle, index) {
-    const card = document.createElement("button");
-    card.type = "button";
+  function addCard(puzzle, index, likeCount=0, liked=false) {
+    const card = document.createElement("div");
     card.className = "community-puzzle-card";
     const title = document.createElement("strong"); title.textContent = puzzle.title;
     const desc = document.createElement("small"); desc.textContent = puzzle.author_name ? "BY " + puzzle.author_name.toUpperCase() : "FEATURED · ILLEGAL CHESS";
     const detail = document.createElement("span"); detail.textContent = puzzle.description || "Checkmate challenge";
-    card.append(title,desc,detail);
-    card.addEventListener("click",()=>startPuzzle(puzzle));
+    const actions = document.createElement("div"); actions.className = "community-card-actions";
+    const solve = document.createElement("button");
+    solve.type = "button"; solve.className = "button secondary community-solve-button";
+    solve.textContent = "SOLVE PUZZLE";
+    solve.addEventListener("click",()=>startPuzzle(puzzle));
+    actions.appendChild(solve);
+    if (puzzle.id && !puzzle.solution_line) {
+      const like = document.createElement("button");
+      like.type = "button";
+      like.className = "button secondary community-like-button" + (liked ? " is-liked" : "");
+      like.textContent = (liked ? "♥ LIKED · " : "♡ LIKE · ") + likeCount;
+      like.setAttribute("aria-pressed",String(liked));
+      like.addEventListener("click",async(event)=>{
+        event.stopPropagation();
+        like.disabled=true;
+        try {
+          const supabase=client();
+          const {data}=await supabase.auth.getUser();
+          const user=data?.user;
+          if (!user) {
+            document.querySelector('[data-screen="account"]')?.click();
+            throw new Error("Sign in to like community puzzles.");
+          }
+          const query=supabase.from("community_puzzle_likes");
+          const result=liked
+            ? await query.delete().eq("puzzle_id",puzzle.id).eq("user_id",user.id)
+            : await query.insert({puzzle_id:puzzle.id,user_id:user.id});
+          if (result.error) throw result.error;
+          await loadCommunity();
+        } catch(error) {
+          like.disabled=false;
+          like.textContent="♡ LIKE · " + likeCount;
+          setMessage(error.message || "Could not update your like.",true);
+        }
+      });
+      actions.appendChild(like);
+    }
+    card.append(title,desc,detail,actions);
     $("community-list").appendChild(card);
   }
 
@@ -196,12 +232,27 @@
       const note=document.createElement("p"); note.className="community-muted"; note.textContent="Sign-in service is loading. Refresh to load community submissions.";
       list.appendChild(note); return;
     }
-    const {data,error}=await supabase.from("community_puzzles").select("id,title,description,fen,solution_from,solution_to,hint,author_name,created_at").eq("published",true).order("created_at",{ascending:false}).limit(50);
+    const {data:userData}=await supabase.auth.getUser();
+    currentUserId=userData?.user?.id || null;
+    const {data,error}=await supabase.from("community_puzzles")
+      .select("id,title,description,fen,solution_from,solution_to,hint,author_name,created_at")
+      .eq("published",true).order("created_at",{ascending:false}).limit(50);
     if (error) {
       const note=document.createElement("p"); note.className="community-muted"; note.textContent="Community puzzles could not load right now.";
       list.appendChild(note); return;
     }
-    (data||[]).forEach((p,i)=>addCard(p,i+1));
+    const puzzles=data||[];
+    const ids=puzzles.map(p=>p.id);
+    let likes=[];
+    if(ids.length) {
+      const {data:likeRows,error:likeError}=await supabase.from("community_puzzle_likes")
+        .select("puzzle_id,user_id").in("puzzle_id",ids);
+      if(!likeError) likes=likeRows||[];
+    }
+    puzzles.forEach((p,i)=>{
+      const puzzleLikes=likes.filter(row=>row.puzzle_id===p.id);
+      addCard(p,i+1,puzzleLikes.length,!!currentUserId && puzzleLikes.some(row=>row.user_id===currentUserId));
+    });
   }
 
   function validatePuzzle() {
