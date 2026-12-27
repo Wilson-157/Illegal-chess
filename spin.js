@@ -7,7 +7,11 @@
   const note = document.getElementById("spin-note");
   if (!db || !button || !orb || !result || !note) return;
 
-  const icons = ["👑", "🦘", "🪙", "🌟", "🎁"];
+  const icons = ["👑", "🦘", "coin", "🌟", "🎁"];
+  function showOrbIcon(icon) {
+    if (icon === "🪙" || icon === "coin") orb.innerHTML = '<span class="coin-symbol coin-symbol-large" aria-label="coins"></span>';
+    else orb.textContent = icon || "🎁";
+  }
   let user = null;
   let spinning = false;
   let cooldownUntil = null;
@@ -97,7 +101,7 @@
     setNote("Good luck!");
     let ticks = 0;
     const animation = setInterval(() => {
-      orb.textContent = icons[Math.floor(Math.random() * icons.length)];
+      showOrbIcon(icons[Math.floor(Math.random() * icons.length)]);
       ticks += 1;
       if (ticks >= 16) clearInterval(animation);
     }, 90);
@@ -124,7 +128,7 @@
 
     window.setTimeout(() => {
       clearInterval(animation);
-      orb.textContent = data.icon || "🎁";
+      showOrbIcon(data.icon || "🎁");
       result.textContent = "YOU GOT: " + String(data.reward || "A REWARD").toUpperCase() + "!";
       const accountCoins = document.getElementById("account-coins");
       if (accountCoins && Number.isFinite(Number(data.coins))) {
