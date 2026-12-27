@@ -310,38 +310,3 @@ playSelected.addEventListener("click",()=>{
   startMatch();
 });
 
-const rewards=[
-  {name:"Laser Queen",weight:1,icon:"👑"},
-  {name:"Double Jump",weight:5,icon:"🦘"},
-  {name:"100 Coins",weight:50,icon:"🪙"},
-  {name:"200 Coins",weight:40,icon:"🪙"},
-  {name:"Legendary Random Cheat",weight:0.1,icon:"🌟"},
-  {name:"Other rewards",weight:3.9,icon:"🎁"}
-];
-let spinning=false;
-document.getElementById("spin-button").addEventListener("click",()=>{
-  if(spinning)return;
-  spinning=true;
-  const button=document.getElementById("spin-button");
-  const orb=document.getElementById("spin-orb");
-  const result=document.getElementById("spin-result");
-  button.disabled=true;
-  button.textContent="SPINNING…";
-  result.textContent="THE WHEEL IS DECIDING…";
-  let ticks=0;
-  const timer=setInterval(()=>{
-    orb.textContent=rewards[Math.floor(Math.random()*rewards.length)].icon;
-    ticks++;
-    if(ticks>=15){
-      clearInterval(timer);
-      const roll=Math.random()*100;
-      let total=0;
-      const prize=rewards.find(item=>(total+=item.weight)>=roll)||rewards[rewards.length-1];
-      orb.textContent=prize.icon;
-      result.textContent="YOU GOT: "+prize.name.toUpperCase()+"!";
-      button.disabled=false;
-      button.textContent="SPIN AGAIN";
-      spinning=false;
-    }
-  },100);
-});
