@@ -44,7 +44,7 @@
       const footer = document.createElement("div");
       footer.className = "shop-card-footer";
       const cost = document.createElement("strong");
-      cost.textContent = item.price.toLocaleString() + " 🪙";
+      cost.innerHTML = '<span class="coin-symbol" aria-label="coins"></span><span>' + item.price.toLocaleString() + "</span>";
       const buy = document.createElement("button");
       buy.type = "button";
       buy.className = "button " + (isOwned ? "secondary" : "primary");
