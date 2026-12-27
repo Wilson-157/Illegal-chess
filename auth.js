@@ -278,10 +278,16 @@
       const id = document.createElement("p");
       id.className = "profile-player-id";
       id.textContent = profile.player_id || "ID unavailable";
+      const stats = document.createElement("div");
+      stats.className = "profile-player-stats";
       const level = document.createElement("span");
       level.className = "profile-level";
       level.textContent = "♛ BOSS LEVEL " + String(profile.boss_level || 1);
-      details.append(nameRow, id, level);
+      const wallet = document.createElement("span");
+      wallet.className = "profile-coins";
+      wallet.textContent = "🪙 " + (profile.is_developer === true ? "∞ COINS" : Number(profile.coins || 0).toLocaleString() + " COINS");
+      stats.append(level, wallet);
+      details.append(nameRow, id, stats);
       card.append(avatar, details);
       profilesGrid.appendChild(card);
     });
