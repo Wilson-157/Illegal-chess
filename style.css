@@ -432,3 +432,20 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .community-like-button.is-liked{border-color:#fb7185;color:#fb7185;background:#fb718510}
 .community-puzzle-card{cursor:default}
 .community-solve-button{cursor:pointer}
+
+
+/* Visual community puzzle board editor */
+.community-piece-tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.community-piece-tool{display:grid;place-items:center;min-width:39px;height:39px;padding:4px 7px;border:1px solid #ffffff22;border-radius:8px;background:#11182b;color:#fff;font:25px "Segoe UI Symbol",serif;cursor:pointer}
+.community-piece-tool:hover,.community-piece-tool.selected{border-color:#a78bfa;background:#9b7bff25;box-shadow:0 0 0 2px #9b7bff22}
+.community-piece-tool.community-erase-tool{font:700 9px Inter,sans-serif;color:#ffb4b4}
+.community-board-editor-wrap{width:100%;max-width:420px;margin:0 auto 12px}
+.community-editor-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden;border:3px solid #2b3048;border-radius:8px;box-shadow:0 10px 28px #0005}
+.community-editor-board .chess-square{position:relative;min-width:0;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:0}
+.community-editor-board .chess-piece{width:88%;height:88%;object-fit:contain;pointer-events:none}
+.community-board-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.community-board-tools label{margin:0!important}
+.community-board-tools select{padding:9px 10px;border:1px solid #ffffff22;border-radius:8px;background:#090e1d;color:var(--text)}
+.community-board-tools .button{padding:9px 11px;font-size:8px}
+#community-fen{margin-top:10px;font:10px ui-monospace,monospace;color:#9da8c5;opacity:.8}
+@media(max-width:760px){.community-board-editor-wrap{max-width:min(100%,390px)}.community-board-tools{align-items:stretch}.community-board-tools .button{flex:1}}
