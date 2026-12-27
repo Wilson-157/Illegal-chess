@@ -371,11 +371,11 @@
   $("community-reset").addEventListener("click",()=>{if(active) startPuzzle(active);});
   setEditorBoard("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
   $("community-piece-tools").querySelector('[data-piece="wK"]')?.classList.add("selected");
-  $("community-from").value=featured.solution_from;
-  $("community-to").value=featured.solution_to;
-  $("community-title").value=featured.title;
-  $("community-description").value=featured.description;
-  $("community-hint").value=featured.hint;
+  $("community-from").value="";
+  $("community-to").value="";
+  $("community-title").value="My chess puzzle";
+  $("community-description").value="";
+  $("community-hint").value="";
   loadCommunity();
   startPuzzle(featured);
 })();
