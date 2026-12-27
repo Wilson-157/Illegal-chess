@@ -7,10 +7,8 @@
   if (!client || !grid || !status || !balance) return;
 
   const catalogue = [
-    { id:"queen_spawner", name:"Queen Spawner", icon:"♛", rarity:"COMMON", price:500, description:"Unlock GothamChess's signature cheat. Add queen chaos to your collection." },
-    { id:"gun", name:"Gun", icon:"✦", rarity:"RARE", price:750, description:"Gemini's exclusive game cheat. A mysterious special ability." },
-    { id:"body_swap", name:"Body Swap", icon:"♞", rarity:"EPIC", price:900, description:"Mittens's strange trick. Swap the identity of pieces." },
-    { id:"chatgot_chaos", name:"CHATGOT CHAOS", icon:"⚡", rarity:"LEGENDARY", price:1200, description:"ChatGPT's ten-second chaos engine. Maximum rule-breaking energy." }
+    { id:"immortal", name:"Immortal", icon:"♜", rarity:"EPIC", price:900, description:"A survival-focused cheat that protects your king from being captured once per match." },
+    { id:"self_capture", name:"Self-Capture", icon:"✦", rarity:"RARE", price:750, description:"A chaotic rule-bending ability that lets you remove one of your own pieces." }
   ];
   let user = null;
   let owned = [];
