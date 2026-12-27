@@ -285,7 +285,7 @@
       level.textContent = "♛ BOSS LEVEL " + String(profile.boss_level || 1);
       const wallet = document.createElement("span");
       wallet.className = "profile-coins";
-      wallet.textContent = "🪙 " + (profile.is_developer === true ? "∞ COINS" : Number(profile.coins || 0).toLocaleString() + " COINS");
+      wallet.innerHTML = '<span class="coin-symbol" aria-label="coins"></span><span>' + (profile.is_developer === true ? "∞ COINS" : Number(profile.coins || 0).toLocaleString() + " COINS") + "</span>";
       stats.append(level, wallet);
       details.append(nameRow, id, stats);
       card.append(avatar, details);
