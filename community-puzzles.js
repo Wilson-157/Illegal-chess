@@ -135,7 +135,7 @@
             return;
           }
           const progress = game.history().length;
-          const captured = active.target_squares.filter(sq => !game.get(sq)).length;
+          const captured = game.history({verbose:true}).filter(move => move.captured === "q").length;
           if (progress === active.solution_line.length) {
             if (captured === 3 && game.get("g6")?.type === "n" && game.get("g6")?.color === "w") {
               isSolved = true;
