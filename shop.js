@@ -7,8 +7,35 @@
   if (!client || !grid || !status || !balance) return;
 
   const catalogue = [
+    { id:"earthquake", name:"Earthquake", icon:"〰", rarity:"COMMON", price:150, description:"Shakes the board and disrupts the position." },
+    { id:"reverse_controls", name:"Reverse Controls", icon:"↔", rarity:"COMMON", price:200, description:"Reverses your movement controls for a chaotic twist." },
+    { id:"shield", name:"Shield", icon:"◇", rarity:"COMMON", price:250, description:"Gives one of your pieces temporary protection." },
+    { id:"freeze_time", name:"Freeze Time", icon:"❄", rarity:"COMMON", price:300, description:"Temporarily pauses the opponent's turn timer." },
+    { id:"lightning_strike", name:"Lightning Strike", icon:"ϟ", rarity:"COMMON", price:350, description:"Triggers a sudden lightning-themed board effect." },
+    { id:"piece_swap", name:"Piece Swap", icon:"⇄", rarity:"RARE", price:500, description:"Swaps the positions of two of your non-king pieces." },
+    { id:"tornado_spin", name:"Tornado Spin", icon:"🌀", rarity:"RARE", price:550, description:"Creates a spinning disruption across the board." },
+    { id:"random_teleport", name:"Random Teleport", icon:"✧", rarity:"RARE", price:600, description:"Teleports one of your pieces to a random legal square." },
+    { id:"body_switch", name:"Body Switch", icon:"♟", rarity:"RARE", price:700, description:"Switches ownership of two selected non-king pieces while preserving their types and positions." },
+    { id:"self_capture", name:"Self-Capture", icon:"✦", rarity:"RARE", price:750, description:"A chaotic rule-bending ability that lets you remove one of your own pieces." },
     { id:"immortal", name:"Immortal", icon:"♜", rarity:"EPIC", price:900, description:"A survival-focused cheat that protects your king from being captured once per match." },
-    { id:"self_capture", name:"Self-Capture", icon:"✦", rarity:"RARE", price:750, description:"A chaotic rule-bending ability that lets you remove one of your own pieces." }
+    { id:"board_flip", name:"Board Flip", icon:"⤾", rarity:"EPIC", price:1000, description:"Flips the board orientation during a match." },
+    { id:"black_hole", name:"Black Hole", icon:"●", rarity:"EPIC", price:1200, description:"Creates a black hole that pulls nearby pieces towards one chosen square." },
+    { id:"ghost_mode", name:"Ghost Mode", icon:"◌", rarity:"EPIC", price:1300, description:"Lets a selected piece pass through occupied squares." },
+    { id:"clone_army", name:"Clone Army", icon:"♟", rarity:"EPIC", price:1400, description:"Creates temporary copies of selected pieces." },
+    { id:"gravity_glitch", name:"Gravity Glitch", icon:"⌁", rarity:"EPIC", price:1500, description:"Distorts the board's gravity rules." },
+    { id:"dimension_rift", name:"Dimension Rift", icon:"⧖", rarity:"EPIC", price:1600, description:"Opens a temporary rift for a piece to cross the board." },
+    { id:"time_loop", name:"Time Loop", icon:"⟲", rarity:"EPIC", price:1800, description:"Repeats a previous board state once." },
+    { id:"mirror_world", name:"Mirror World", icon:"◫", rarity:"EPIC", price:1900, description:"Mirrors the board's layout for a short time." },
+    { id:"rook_rocket", name:"Rook Rocket", icon:"♜", rarity:"LEGENDARY", price:2200, description:"Launches a rook-themed special move across the board." },
+    { id:"bishop_portal", name:"Bishop Portal", icon:"♝", rarity:"LEGENDARY", price:2400, description:"Creates a portal for a bishop to travel through." },
+    { id:"queen_factory", name:"Queen Factory", icon:"♛", rarity:"LEGENDARY", price:2600, description:"Produces a limited number of temporary queens." },
+    { id:"meteor_shower", name:"Meteor Shower", icon:"☄", rarity:"LEGENDARY", price:2800, description:"Calls down a dramatic meteor effect on selected squares." },
+    { id:"undo_everything", name:"Undo Everything", icon:"⟲", rarity:"LEGENDARY", price:3200, description:"Rewinds several recent moves." },
+    { id:"army_of_queens", name:"Army of Queens", icon:"♛", rarity:"LEGENDARY", price:3500, description:"Summons a temporary squad of queens." },
+    { id:"kingzilla", name:"Kingzilla", icon:"♚", rarity:"LEGENDARY", price:4000, description:"Transforms your king into a giant powerhouse." },
+    { id:"reality_corruption", name:"Reality Corruption", icon:"▧", rarity:"LEGENDARY", price:4500, description:"Corrupts the board with unpredictable rule changes." },
+    { id:"reality_break", name:"Reality Break", icon:"✴", rarity:"LEGENDARY", price:4800, description:"Breaks normal board rules for a short time." },
+    { id:"chaos_dimension", name:"CHAOS DIMENSION", icon:"✹", rarity:"LEGENDARY", price:5000, description:"Unleashes a collection of unpredictable chaos effects." }
   ];
   let user = null;
   let owned = [];
