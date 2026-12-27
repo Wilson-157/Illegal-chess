@@ -389,3 +389,38 @@ nav{flex-wrap:wrap;justify-content:flex-end}
  .puzzle-details{padding:4px}
  .puzzle-actions .button{flex:1 1 auto}
 }
+
+/* Community puzzle creator and public library */
+.community-puzzles{max-width:1050px;margin:38px auto 28px;padding-top:28px;border-top:1px solid var(--line)}
+.community-heading{text-align:center;margin-bottom:20px}
+.community-heading h3,.community-solver h3{font:800 22px Orbitron,sans-serif;margin:8px 0}
+.community-heading p,.community-solver-description{color:var(--muted);font-size:12px;line-height:1.6}
+.community-columns{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+.community-browser,.community-editor{min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#171d35,#0d1222)}
+.community-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;color:#c9bbff;font:800 10px Orbitron,sans-serif;letter-spacing:.8px}
+.community-subhead .button{padding:8px 10px;font-size:8px}
+.community-list{display:grid;gap:9px}
+.community-puzzle-card{display:grid;gap:6px;width:100%;padding:13px;text-align:left;border:1px solid #ffffff18;border-radius:11px;background:#ffffff07;color:var(--text);cursor:pointer}
+.community-puzzle-card:hover{border-color:#a78bfa88;background:#9b7bff12}
+.community-puzzle-card strong{font:700 11px Orbitron,sans-serif}
+.community-puzzle-card small{color:#b8a5ff;font:700 8px Inter,sans-serif;letter-spacing:.7px}
+.community-puzzle-card span{color:var(--muted);font-size:11px;line-height:1.5}
+.community-muted{color:var(--muted);font-size:11px;line-height:1.6}
+.community-editor label{display:block;margin:12px 0 6px;color:#aeb8d4;font:700 8px Orbitron,sans-serif;letter-spacing:.8px}
+.community-editor input,.community-editor textarea{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #ffffff20;border-radius:9px;background:#090e1d;color:var(--text);font:12px Inter,sans-serif;outline:none}
+.community-editor input:focus,.community-editor textarea:focus{border-color:#a78bfa;box-shadow:0 0 0 2px #9b7bff22}
+.community-editor textarea{resize:vertical;line-height:1.5}
+.community-coordinate-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.community-editor-actions{display:flex;gap:9px;margin-top:15px}
+.community-editor-actions .button{flex:1;padding:12px 9px;font-size:9px}
+.community-message{min-height:34px;margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+.community-message.community-error{color:#ffabab}
+.community-solver{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1fr) minmax(130px,.65fr);gap:17px;align-items:center;margin-top:18px;padding:17px;border:1px solid #9b7bff55;border-radius:15px;background:linear-gradient(145deg,#171d35,#0d1222)}
+.community-solver[hidden]{display:none}
+.community-board-wrap{width:100%;max-width:360px;margin:auto}
+.community-board-wrap .puzzle-board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden}
+.community-board-wrap .chess-square{min-width:0;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:0}
+.community-board-wrap .chess-piece{width:88%;height:88%;object-fit:contain}
+.community-solver-side{display:grid;gap:8px}
+.community-solver-side .button{padding:10px;font-size:8px}
+@media(max-width:760px){.community-columns{grid-template-columns:1fr}.community-solver{grid-template-columns:1fr}.community-board-wrap{max-width:min(100%,380px)}.community-solver-side{grid-template-columns:1fr 1fr}.community-solver-side .puzzle-status,.community-solver-side .puzzle-hint{grid-column:1/-1}}
