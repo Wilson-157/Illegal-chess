@@ -4,39 +4,18 @@
   if (!screen) return;
 
   const puzzles = [
-    {
-      id: "rook-raid",
-      title: "ROOK RAID",
-      difficulty: "EASY",
-      reward: 25,
-      fen: "q6k/8/8/8/8/8/7K/R7 w - - 0 1",
-      from: "a1",
-      to: "a8",
-      hint: "Your rook has a clear path up the a-file. What valuable piece is waiting?",
-      prompt: "White to move. Capture the exposed black queen."
-    },
-    {
-      id: "bishop-snatch",
-      title: "DIAGONAL SNATCH",
-      difficulty: "EASY",
-      reward: 25,
-      fen: "4q2k/8/8/1B6/8/8/8/K7 w - - 0 1",
-      from: "b5",
-      to: "e8",
-      hint: "Trace your bishop's diagonal towards the black queen.",
-      prompt: "White to move. Find the bishop's winning capture."
-    },
-    {
-      id: "knight-pickpocket",
-      title: "KNIGHT PICKPOCKET",
-      difficulty: "EASY",
-      reward: 25,
-      fen: "7k/8/8/3q4/8/2N5/8/K7 w - - 0 1",
-      from: "c3",
-      to: "d5",
-      hint: "A knight moves in an L-shape. Can it reach the queen?",
-      prompt: "White to move. Win the black queen with your knight."
-    }
+    { id:"royal-net", title:"THE ROYAL NET", difficulty:"MEDIUM", reward:50,
+      fen:"7k/8/5KQ1/8/8/8/8/8 w - - 0 1", from:"g6", to:"g7",
+      hint:"Look for a queen move that checks the king while your own king covers the escape squares.",
+      prompt:"WHITE TO MOVE · Find checkmate in one." },
+    { id:"cornered-king", title:"CORNERED KING", difficulty:"HARD", reward:75,
+      fen:"k7/8/1KQ5/8/8/8/8/8 w - - 0 1", from:"c6", to:"b7",
+      hint:"The queen needs protection. Check which squares your king already controls.",
+      prompt:"WHITE TO MOVE · Find the queen move that mates." },
+    { id:"rook-lock", title:"ROOK LOCKDOWN", difficulty:"HARD", reward:75,
+      fen:"7k/8/6B1/8/8/8/8/5K1R w - - 0 1", from:"h1", to:"h7",
+      hint:"The rook can give check next to the king. Make sure that square is protected.",
+      prompt:"WHITE TO MOVE · Deliver checkmate with your rook." }
   ];
 
   const files = "abcdefgh";
@@ -143,6 +122,13 @@
         if (selectedSquare === activePuzzle.from && name === activePuzzle.to) {
           puzzleGame.move({ from: selectedSquare, to: name });
           selectedSquare = null;
+          if (typeof puzzleGame.in_checkmate === "function" && !puzzleGame.in_checkmate()) {
+            puzzleGame.undo();
+            statusEl.textContent = "That move is legal, but it is not checkmate. Keep looking!";
+            statusEl.classList.remove("puzzle-success");
+            renderBoard();
+            return;
+          }
           solved = true;
           localStorage.setItem("ic-puzzle-solved-" + activePuzzle.id, "1");
           statusEl.textContent = "PUZZLE SOLVED! +" + activePuzzle.reward + " COINS AVAILABLE";
@@ -173,7 +159,7 @@
     promptEl.textContent = puzzle.prompt;
     hintEl.hidden = true;
     hintEl.textContent = puzzle.hint;
-    statusEl.textContent = "YOUR MOVE";
+    statusEl.textContent = "FIND CHECKMATE IN ONE";
     statusEl.classList.remove("puzzle-success", "puzzle-error");
     claimButton.hidden = true;
     claimButton.disabled = true;
