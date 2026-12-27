@@ -12,6 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="auth.js?v=coin-icon-v1" defer></script>
   <script src="coin-balance.js?v=live-wallet-v1" defer></script>
+  <script src="coin-store.js?v=hourly-50-v1" defer></script>
   <script src="spin.js?v=coin-icon-v1" defer></script>
   <script src="shop.js?v=shop-non-boss-cheats-v1" defer></script>
   <script src="puzzle.js?v=illegal-puzzles-v1" defer></script>
@@ -38,6 +39,7 @@
     <span class="coin-balance-label">YOUR COINS</span>
     <span class="coin-symbol" aria-hidden="true"></span>
     <strong id="coin-balance-value">—</strong>
+    <button class="coin-add-button" id="coin-add-button" type="button" aria-label="Open coin store">+</button>
   </aside>
 
   <main>
@@ -327,6 +329,23 @@
       <button id="cookie-save" class="button primary" type="button" hidden>SAVE CHOICES</button>
     </div>
   </section>
+  <dialog id="coin-store-dialog" class="coin-store-dialog" aria-labelledby="coin-store-title">
+    <div class="coin-store-head">
+      <div><span class="eyebrow">WALLET</span><h2 id="coin-store-title">COIN STORE</h2></div>
+      <button class="coin-store-close" id="coin-store-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="coin-store-intro">Get 50 free coins once every hour.</p>
+    <div class="hourly-claim-card">
+      <div><strong>+50 FREE COINS</strong><span id="hourly-claim-timer">Ready to claim when you sign in.</span></div>
+      <button class="button primary" id="hourly-claim-button" type="button">CLAIM 50</button>
+    </div>
+    <p class="coin-store-status" id="coin-store-status" role="status" aria-live="polite"></p>
+    <div class="coin-pack-section">
+      <h3>BUY COINS</h3>
+      <p>Real-money coin purchases are not enabled yet. They will require parent or guardian approval and a secure checkout.</p>
+      <div class="coin-pack-placeholder">💳 Coin packs — coming later</div>
+    </div>
+  </dialog>
   <footer><span>ILLEGAL CHESS</span><span>BREAK EVERY RULE. ♟</span></footer>
 </body>
 </html>
