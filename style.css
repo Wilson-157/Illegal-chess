@@ -258,3 +258,38 @@ footer{max-width:1180px;margin:0 auto;padding:20px 28px 28px;border-top:1px soli
 .shop-card-footer .button{padding:11px 13px;font-size:10px}
 .shop-note{text-align:center;color:var(--muted);font-size:11px;line-height:1.6;margin:22px auto}
 @media(max-width:680px){.shop-grid{grid-template-columns:1fr}.shop-card{padding:17px}.topbar{height:auto;min-height:76px;align-items:flex-start;gap:12px;flex-direction:column;padding:15px 18px}nav{width:100%;overflow-x:auto;padding-bottom:4px}.nav-link{white-space:nowrap}}
+
+
+/* Premium layout and Daily Spin refresh */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(9,11,22,.88);backdrop-filter:blur(18px);border-bottom:1px solid rgba(155,123,255,.16)}
+nav{flex-wrap:wrap;justify-content:flex-end}
+.nav-link{white-space:nowrap;transition:background .2s,color .2s,transform .2s}
+.nav-link:hover{transform:translateY(-1px)}
+.section-heading{max-width:760px;margin:0 auto 10px}
+.section-heading h2{font-size:clamp(27px,4vw,42px);line-height:1.12}
+.spin-card{position:relative;isolation:isolate;overflow:hidden;border-color:rgba(155,123,255,.42);background:radial-gradient(circle at 50% 0%,rgba(126,87,255,.19),transparent 55%),linear-gradient(145deg,#171d35,#0b1020);box-shadow:0 22px 70px rgba(0,0,0,.28)}
+.spin-card:before{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.035);pointer-events:none}
+.spin-orb{border:1px solid rgba(255,255,255,.28);box-shadow:0 0 0 8px rgba(139,92,246,.08),0 0 48px rgba(139,92,246,.48);animation:spinPulse 2.8s ease-in-out infinite}
+@keyframes spinPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 8px rgba(139,92,246,.08),0 0 38px rgba(139,92,246,.35)}50%{transform:scale(1.035);box-shadow:0 0 0 13px rgba(139,92,246,.04),0 0 58px rgba(139,92,246,.55)}}
+#spin-button{min-width:210px}
+#spin-button:disabled{cursor:not-allowed;opacity:.62;transform:none;filter:none}
+.spin-note{min-height:20px;margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.spin-note.spin-error{color:#ff9aab}
+.odds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px}
+.odds div{background:linear-gradient(120deg,#111629,#0d1222);border:0!important;padding:15px 17px;gap:12px}
+.odds div:first-child{border-radius:15px 0 0 0}
+.odds div:nth-child(2){border-radius:0 15px 0 0}
+.odds div:nth-last-child(2){border-radius:0 0 0 15px}
+.odds div:last-child{border-radius:0 0 15px 0}
+.odds span{color:#d7dcef}
+.button:focus-visible,.nav-link:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:760px){
+  .topbar{position:relative;gap:12px}
+  .topbar nav{display:flex;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;gap:5px;padding-bottom:3px;scrollbar-width:none}
+  .topbar nav::-webkit-scrollbar{display:none}
+  .nav-link{flex:0 0 auto}
+  .odds{grid-template-columns:1fr}
+  .odds div,.odds div:first-child,.odds div:nth-child(2),.odds div:nth-last-child(2),.odds div:last-child{border-radius:0}
+  .odds div:first-child{border-radius:14px 14px 0 0}
+  .odds div:last-child{border-radius:0 0 14px 14px}
+}
