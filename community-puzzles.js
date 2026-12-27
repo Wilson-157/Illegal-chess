@@ -58,6 +58,7 @@
   const $ = id => document.getElementById(id);
   const client = () => window.illegalChessSupabase || null;
   let active = null, game = null, selected = null, isSolved = false;
+  let puzzleMoveCount = 0, queenCaptures = 0;
   let currentUserId = null;
 
   function setMessage(message, error=false) {
@@ -99,6 +100,7 @@
     catch { setMessage("This puzzle has an invalid FEN position.", true); return; }
     if (game.game_over()) { setMessage("This position is already finished. Choose a position where the side to move can play.", true); return; }
     active = puzzle; selected = null; isSolved = false;
+    puzzleMoveCount = 0; queenCaptures = 0;
     $("community-solver").hidden = false;
     $("community-solver-title").textContent = puzzle.title;
     $("community-solver-description").textContent = puzzle.description || ("Published by " + (puzzle.author_name || "Player"));
@@ -118,7 +120,7 @@
       if (legal) {
         const from = selected;
         if (active.solution_line) {
-          const expected = active.solution_line[game.history().length];
+          const expected = active.solution_line[puzzleMoveCount];
           const attempted = from + square;
           if (attempted !== expected) {
             $("community-solver-status").textContent = "Wrong route! Find the only capture order.";
@@ -135,20 +137,28 @@
             renderBoard();
             return;
           }
-          const progress = game.history().length;
-          const captured = game.history({verbose:true}).filter(move => move.captured === "q").length;
-          if (progress === active.solution_line.length) {
-            if (captured === 3 && game.get("g6")?.type === "n" && game.get("g6")?.color === "w") {
+          puzzleMoveCount++;
+          if (played.captured === "q") queenCaptures++;
+          if (puzzleMoveCount === active.solution_line.length) {
+            if (queenCaptures === 3 && game.get("g6")?.type === "n" && game.get("g6")?.color === "w") {
               isSolved = true;
               $("community-solver-status").textContent = "THREE QUEENS CAPTURED! RAID COMPLETE. ♞";
               $("community-solver-status").classList.add("puzzle-success");
             } else {
               game.undo();
+              puzzleMoveCount--;
+              if (played.captured === "q") queenCaptures--;
               $("community-solver-status").textContent = "Not quite. Reset and try again.";
               $("community-solver-status").classList.add("puzzle-error");
             }
           } else {
-            $("community-solver-status").textContent = progress + "/5 MOVES · " + captured + "/3 QUEENS CAPTURED";
+            // This is a special puzzle: White gets all five moves in a row.
+            // Rebuild the same position with White to move so chess.js does
+            // not hand the turn to Black between the knight's captures.
+            const fen = game.fen().split(" ");
+            fen[1] = "w";
+            game = new window.Chess(fen.join(" "));
+            $("community-solver-status").textContent = puzzleMoveCount + "/5 MOVES · " + queenCaptures + "/3 QUEENS CAPTURED";
             $("community-solver-status").classList.remove("puzzle-error");
           }
           renderBoard();
