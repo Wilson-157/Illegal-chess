@@ -449,3 +449,27 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .community-board-tools .button{padding:9px 11px;font-size:8px}
 #community-fen{margin-top:10px;font:10px ui-monospace,monospace;color:#9da8c5;opacity:.8}
 @media(max-width:760px){.community-board-editor-wrap{max-width:min(100%,390px)}.community-board-tools{align-items:stretch}.community-board-tools .button{flex:1}}
+
+
+/* Coin store and hourly reward */
+.coin-balance-bar{display:flex;align-items:center;gap:9px}
+.coin-add-button{display:grid;place-items:center;width:27px;height:27px;margin-left:4px;border:1px solid #9b7bff88;border-radius:50%;background:#9b7bff22;color:#fff;font-size:22px;font-weight:700;line-height:1;cursor:pointer}
+.coin-add-button:hover{background:#9b7bff55;transform:scale(1.06)}
+.coin-store-dialog{width:min(92vw,470px);padding:23px;border:1px solid #514477;border-radius:18px;background:linear-gradient(145deg,#171d35,#0b1020);color:var(--text);box-shadow:0 25px 90px #000b}
+.coin-store-dialog::backdrop{background:#03040bd9;backdrop-filter:blur(5px)}
+.coin-store-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.coin-store-head h2{font-size:24px;margin:8px 0 0}
+.coin-store-close{width:34px;height:34px;border:1px solid #ffffff22;border-radius:9px;background:#ffffff0b;color:#fff;font-size:24px;cursor:pointer}
+.coin-store-intro{color:var(--muted);font-size:13px}
+.hourly-claim-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid #8b5cf655;border-radius:13px;background:#9b7bff12}
+.hourly-claim-card>div{display:grid;gap:6px}
+.hourly-claim-card strong{font:800 13px Orbitron,sans-serif;color:#d7c7ff}
+.hourly-claim-card span{font-size:10px;color:var(--muted);line-height:1.4}
+.hourly-claim-card .button{white-space:nowrap;padding:11px 13px;font-size:9px}
+.hourly-claim-card .button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.coin-store-status{min-height:20px;color:#b9c5e3;font-size:11px;line-height:1.5}
+.coin-pack-section{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff18}
+.coin-pack-section h3{font:800 11px Orbitron,sans-serif;letter-spacing:1px}
+.coin-pack-section p{color:var(--muted);font-size:11px;line-height:1.6}
+.coin-pack-placeholder{padding:12px;border:1px dashed #ffffff30;border-radius:9px;color:#9aa4c2;font-size:11px;text-align:center}
+@media(max-width:480px){.coin-store-dialog{padding:18px}.hourly-claim-card{align-items:stretch;flex-direction:column}.hourly-claim-card .button{width:100%}}
