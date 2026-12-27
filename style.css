@@ -424,3 +424,11 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .community-solver-side{display:grid;gap:8px}
 .community-solver-side .button{padding:10px;font-size:8px}
 @media(max-width:760px){.community-columns{grid-template-columns:1fr}.community-solver{grid-template-columns:1fr}.community-board-wrap{max-width:min(100%,380px)}.community-solver-side{grid-template-columns:1fr 1fr}.community-solver-side .puzzle-status,.community-solver-side .puzzle-hint{grid-column:1/-1}}
+
+/* Community puzzle likes */
+.community-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.community-card-actions .button{min-height:34px;padding:8px 12px;font-size:10px}
+.community-like-button{border-color:#ffffff25}
+.community-like-button.is-liked{border-color:#fb7185;color:#fb7185;background:#fb718510}
+.community-puzzle-card{cursor:default}
+.community-solve-button{cursor:pointer}
