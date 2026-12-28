@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const currencies = {
-    MY:{code:"MYR",name:"Malaysian ringgit",rate:4.20},
+    MY:{code:"MYR",name:"Malaysian ringgit",rate:4.14},
     US:{code:"USD",name:"US dollar",rate:1},
     GB:{code:"GBP",name:"British pound",rate:0.79},
     IE:{code:"EUR",name:"Euro",rate:0.92}, DE:{code:"EUR",name:"Euro",rate:0.92},
@@ -61,7 +61,7 @@
     const price = document.querySelector("#no-ads-price-value");
     if (price) price.textContent = format(0.99, state.country);
     const countryLabel = document.querySelector("#coin-store-country");
-    if (countryLabel) countryLabel.textContent = "Detected region: " + state.country + " · Prices shown in " + state.currency;
+    if (countryLabel) countryLabel.textContent = "Region: " + state.country + " · Coin-pack currency: " + state.currency;
     const noAdsCurrency = document.querySelector("#no-ads-currency-note");
     if (noAdsCurrency) noAdsCurrency.textContent = "Estimated local equivalent · " + state.currency;
   };
