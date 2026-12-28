@@ -127,9 +127,10 @@
       return;
     }
     if (item.testMode === "free") {
-      owned = [...owned, item.name];
-      render();
-      setStatus("Test purchase successful! The 0-coin test item was unlocked locally. No coins were charged.");
+      // Keep this developer test repeatable: each click simulates another successful purchase.
+      button.disabled = false;
+      button.textContent = "TEST BUY";
+      setStatus("Test purchase successful! You can purchase this 0-coin test item again. No coins were charged.");
       return;
     }
     const { data, error } = await client.rpc("purchase_cheat", { p_cheat_id:item.id });
