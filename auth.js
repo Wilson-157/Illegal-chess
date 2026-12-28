@@ -47,6 +47,8 @@
   const profilesSearch = document.getElementById("profiles-search");
   const profilesRefresh = document.getElementById("profiles-refresh");
   let publicProfiles = [];
+  const publicProfileDialog = document.getElementById("public-profile-dialog");
+  const publicProfileClose = document.getElementById("public-profile-close");
 
   if (!window.supabase || !window.supabase.createClient) {
     if (authMessage) authMessage.textContent = "Account service did not load. Refresh the page and try again.";
@@ -231,6 +233,50 @@
     });
   }
 
+  function openPublicProfile(profile) {
+    if (!publicProfileDialog || !profile) return;
+    const name = profile.display_name || "Player";
+    document.getElementById("public-profile-name").textContent = name;
+    document.getElementById("public-profile-id").textContent = profile.player_id || "ID unavailable";
+    document.getElementById("public-profile-level").textContent = String(profile.boss_level || 1);
+    document.getElementById("public-profile-coins").textContent =
+      profile.is_developer === true ? "∞" : Number(profile.coins || 0).toLocaleString();
+    const avatar = document.getElementById("public-profile-avatar");
+    const oldImage = avatar.querySelector("img");
+    if (oldImage) oldImage.remove();
+    const fallback = document.getElementById("public-profile-avatar-fallback");
+    fallback.hidden = true;
+    if (profile.avatar_url) {
+      const image = document.createElement("img");
+      image.src = profile.avatar_url;
+      image.alt = name + " avatar";
+      image.onerror = () => { image.remove(); fallback.hidden = false; };
+      avatar.appendChild(image);
+    } else fallback.hidden = false;
+    fallback.textContent = name.trim().charAt(0).toUpperCase() || "P";
+    const badges = document.getElementById("public-profile-badges");
+    badges.replaceChildren();
+    if (profile.is_verified === true) {
+      const badge = document.createElement("span");
+      badge.className = "verified-developer-badge verified-test-badge";
+      badge.textContent = "✓ VERIFIED TEST ACCOUNT";
+      badges.appendChild(badge);
+    }
+    if (profile.is_developer === true) {
+      const badge = document.createElement("span");
+      badge.className = "verified-developer-badge";
+      badge.textContent = "✓ VERIFIED DEVELOPER";
+      badges.appendChild(badge);
+    }
+    if (typeof publicProfileDialog.showModal === "function") publicProfileDialog.showModal();
+    else publicProfileDialog.setAttribute("open", "");
+  }
+
+  if (publicProfileClose) publicProfileClose.addEventListener("click", () => publicProfileDialog.close());
+  if (publicProfileDialog) publicProfileDialog.addEventListener("click", event => {
+    if (event.target === publicProfileDialog) publicProfileDialog.close();
+  });
+
   function renderPublicProfiles() {
     if (!profilesGrid) return;
     const query = (profilesSearch?.value || "").trim().toLowerCase();
@@ -296,7 +342,12 @@
       wallet.innerHTML = '<span class="coin-symbol" aria-label="coins"></span><span>' + (profile.is_developer === true ? "∞ COINS" : Number(profile.coins || 0).toLocaleString() + " COINS") + "</span>";
       stats.append(level, wallet);
       details.append(nameRow, id, stats);
-      card.append(avatar, details);
+      const viewButton = document.createElement("button");
+      viewButton.type = "button";
+      viewButton.className = "button secondary profile-view-button";
+      viewButton.textContent = "VIEW PROFILE";
+      viewButton.addEventListener("click", () => openPublicProfile(profile));
+      card.append(avatar, details, viewButton);
       profilesGrid.appendChild(card);
     });
   }
