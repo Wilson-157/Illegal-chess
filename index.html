@@ -244,6 +244,24 @@
       <p class="profiles-note">Only public player names, player IDs, and boss levels appear here. Email addresses and private account details stay hidden.</p>
     </section>
 
+    <dialog id="public-profile-dialog" class="public-profile-dialog" aria-labelledby="public-profile-name">
+      <button class="public-profile-close" id="public-profile-close" type="button" aria-label="Close profile">×</button>
+      <div class="public-profile-hero">
+        <div class="public-profile-avatar" id="public-profile-avatar"><span id="public-profile-avatar-fallback">P</span></div>
+        <div class="public-profile-heading">
+          <span class="account-label">PLAYER PROFILE</span>
+          <h2 id="public-profile-name">Player</h2>
+          <div id="public-profile-badges" class="public-profile-badges"></div>
+        </div>
+      </div>
+      <p class="profile-player-id" id="public-profile-id">ID unavailable</p>
+      <div class="public-profile-stats">
+        <div><span class="account-label">BOSS LEVEL</span><strong id="public-profile-level">1</strong></div>
+        <div><span class="account-label">COINS</span><strong id="public-profile-coins">0</strong></div>
+      </div>
+      <p class="public-profile-note">This is the player's public profile. Private account details, including email, are never shown.</p>
+    </dialog>
+
     <section id="account" class="screen">
       <div class="section-heading">
         <div class="eyebrow">PLAYER PROFILE</div>
