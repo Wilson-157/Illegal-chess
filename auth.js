@@ -23,6 +23,7 @@
   const cancelAccountEditButton = document.getElementById("cancel-account-edit");
   const summaryName = document.getElementById("account-summary-name");
   const accountDeveloperBadge = document.getElementById("account-developer-badge");
+  const accountVerifiedBadge = document.getElementById("account-verified-badge");
   const summaryAvatarImage = document.getElementById("account-summary-avatar-image");
   const summaryAvatarFallback = document.getElementById("account-summary-avatar-fallback");
   let authMode = "signup";
@@ -86,7 +87,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats,avatar_url,is_developer")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,avatar_url,is_developer,is_verified")
       .eq("user_id", user.id)
       .single();
 
@@ -99,6 +100,7 @@
     savedDisplayName = nameInput.value;
     if (summaryName) summaryName.textContent = savedDisplayName;
     if (accountDeveloperBadge) accountDeveloperBadge.hidden = data.is_developer !== true;
+    if (accountVerifiedBadge) accountVerifiedBadge.hidden = data.is_verified !== true;
     setAvatar(data.avatar_url, data.display_name || "Player");
     setSummaryAvatar(data.avatar_url, data.display_name || "Player");
     document.getElementById("account-player-id").textContent = data.player_id;
@@ -269,6 +271,12 @@
       const name = document.createElement("h3");
       name.textContent = profile.display_name || "Player";
       nameRow.appendChild(name);
+      if (profile.is_verified === true) {
+        const verifiedBadge = document.createElement("span");
+        verifiedBadge.className = "verified-developer-badge verified-test-badge";
+        verifiedBadge.textContent = "✓ VERIFIED TEST ACCOUNT";
+        nameRow.appendChild(verifiedBadge);
+      }
       if (profile.is_developer === true) {
         const devBadge = document.createElement("span");
         devBadge.className = "verified-developer-badge";
