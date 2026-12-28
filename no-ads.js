@@ -20,9 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
   adCloses.forEach(button => {
     button.addEventListener("click", () => {
       const rail = button.closest(".side-ad-rail");
-      if (rail) rail.hidden = true;
+      if (rail) { rail.hidden = true; rail.dataset.userClosedAd = "true"; }
       const slot = button.closest(".site-ad-slot");
-      if (slot) slot.hidden = true;
+      if (slot) { slot.hidden = true; slot.dataset.userClosedAd = "true"; }
       openOffer();
     });
   });
