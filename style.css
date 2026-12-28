@@ -534,3 +534,21 @@ body.ad-free-active .site-ad-slot,
 body.ad-free-active ins.adsbygoogle,
 body.ad-free-active [data-ad-client],
 body.ad-free-active [data-ad-slot] { display:none !important; }
+
+
+/* Keep desktop ad-rail grid tracks reserved when ads are closed.
+   This prevents the centered page content from shifting or squeezing. */
+@media(min-width:1600px){
+  .side-ad-rail.is-closed,
+  html.ad-free-active .side-ad-rail,
+  body.ad-free-active .side-ad-rail{
+    display:flex !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+  }
+  .side-ad-rail.is-closed *,
+  html.ad-free-active .side-ad-rail *,
+  body.ad-free-active .side-ad-rail *{
+    visibility:hidden !important;
+  }
+}
