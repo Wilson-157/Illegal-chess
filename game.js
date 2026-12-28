@@ -160,12 +160,12 @@ function renderHistory(){
 }
 function obstacleAt(square){return geoObstacles[square]||null;}
 function isPathBlocked(move){
- if(obstacleAt(move.to))return true;
+ if(obstacleAt(move.to)==="block")return true;
  const df=Math.sign(move.to.charCodeAt(0)-move.from.charCodeAt(0)),dr=Math.sign(Number(move.to[1])-Number(move.from[1]));
  let f=move.from.charCodeAt(0)-97+df,r=Number(move.from[1])+dr;const ef=move.to.charCodeAt(0)-97,er=Number(move.to[1]);
- while(f!==ef||r!==er){if(obstacleAt(files[f]+r))return true;f+=df;r+=dr;}return false;
+ while(f!==ef||r!==er){if(obstacleAt(files[f]+r)==="block")return true;f+=df;r+=dr;}return false;
 }
-function availableMoves(square){return chessGame.moves(square?{square,verbose:true}:{verbose:true}).filter(m=>!isPathBlocked(m));}
+function availableMoves(square){return chessGame.moves(square?{square,verbose:true}:{verbose:true}).filter(m=>!isPathBlocked(m)&&!(obstacleAt(m.to)==="spike"&&m.piece==="k"));}
 function renderBoard(){
   if(!chessGame)return;
   chessBoard.innerHTML="";
@@ -385,7 +385,8 @@ function scheduleBossMove(){
     }
     const ranked=candidates.length?candidates:options;
     const choice=chooseAbilityMove(ranked,ability);
-    chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    const bossMove=chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    if(bossMove&&obstacleAt(choice.to)==="spike"&&bossMove.piece!=="k")chessGame.remove(choice.to);
     showBossAbility(ability);
     botThinking=false;
     renderBoard();
