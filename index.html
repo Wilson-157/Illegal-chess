@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css?v=no-ads-prompt-v1">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" defer></script>
   <script src="game.js?v=boss-coin-rewards-v1" defer></script>
+  <script src="country-pricing.js?v=country-pricing-v1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="auth.js?v=verified-test-badge-v1" defer></script>
   <script src="coin-balance.js?v=live-wallet-v1" defer></script>
@@ -20,7 +21,7 @@
   <script src="community-puzzles.js?v=visual-board-editor-v1" defer></script>
   <script src="matchmaking.js?v=approval-matchmaking-v1" defer></script>
   <script src="cookie-consent.js?v=cookie-consent-v1" defer></script>
-  <script src="no-ads.js?v=no-ads-prompt-v1" defer></script>
+  <script src="no-ads.js?v=country-pricing-v1" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one"></div>
@@ -361,6 +362,7 @@
       <button class="coin-store-close" id="coin-store-close" type="button" aria-label="Close">×</button>
     </div>
     <p class="coin-store-intro">Get 50 free coins once every hour.</p>
+    <p id="coin-store-country" class="coin-store-country" aria-live="polite">Detecting your region and currency…</p>
     <div class="hourly-claim-card">
       <div><strong>+50 FREE COINS</strong><span id="hourly-claim-timer">Ready to claim when you sign in.</span></div>
       <button class="button primary" id="hourly-claim-button" type="button">CLAIM 50</button>
@@ -383,7 +385,8 @@
       <button class="no-ads-close" id="no-ads-close" type="button" aria-label="Close">×</button>
     </div>
     <p>Enjoy ILLEGAL CHESS without website advertisements.</p>
-    <div class="no-ads-price"><strong>US$0.99</strong><span>ONE-TIME · LIFETIME</span></div>
+    <div class="no-ads-price"><strong id="no-ads-price-value">US$0.99</strong><span>ONE-TIME · LIFETIME</span></div>
+    <p id="no-ads-currency-note" class="no-ads-currency-note">Estimated local equivalent · USD</p>
     <ul class="no-ads-benefits">
       <li>Removes ads across ILLEGAL CHESS</li>
       <li>No subscription or renewal</li>
