@@ -521,3 +521,16 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .side-ad-head .site-ad-label{display:block}
 .side-ad-close{position:static;flex:0 0 25px;width:25px;height:25px}
 .side-ad-rail[hidden],.site-ad-slot[hidden]{display:none!important}
+
+
+/* A verified ad-free entitlement hides every ad placement across the site. */
+html.ad-free-active .side-ad-rail,
+html.ad-free-active .site-ad-slot,
+html.ad-free-active ins.adsbygoogle,
+html.ad-free-active [data-ad-client],
+html.ad-free-active [data-ad-slot],
+body.ad-free-active .side-ad-rail,
+body.ad-free-active .site-ad-slot,
+body.ad-free-active ins.adsbygoogle,
+body.ad-free-active [data-ad-client],
+body.ad-free-active [data-ad-slot] { display:none !important; }
