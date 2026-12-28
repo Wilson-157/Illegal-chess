@@ -1,10 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const adClose = document.getElementById("site-ad-close");
+  const adCloses = document.querySelectorAll(".site-ad-close");
   const dialog = document.getElementById("no-ads-dialog");
   const close = document.getElementById("no-ads-close");
   const later = document.getElementById("no-ads-later");
   const buy = document.getElementById("no-ads-buy");
-  if (!adClose || !dialog) return;
+  if (!dialog) return;
 
   const openOffer = () => {
     if (typeof dialog.showModal === "function") dialog.showModal();
@@ -14,7 +14,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof dialog.close === "function") dialog.close();
   };
 
-  adClose.addEventListener("click", openOffer);
+  adCloses.forEach(button => {
+    button.addEventListener("click", () => {
+      const rail = button.closest(".side-ad-rail");
+      if (rail) rail.hidden = true;
+      const slot = button.closest(".site-ad-slot");
+      if (slot) slot.hidden = true;
+      openOffer();
+    });
+  });
   close?.addEventListener("click", closeOffer);
   later?.addEventListener("click", closeOffer);
   buy?.addEventListener("click", () => {
