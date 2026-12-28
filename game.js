@@ -277,6 +277,74 @@ function searchBot(depth,alpha,beta){
   }
   return best;
 }
+const bossAbilities = {
+  GothamChess: { name:"Queen Pressure", description:"Prioritises attacks on the opponent's queen and checks." },
+  Geo: { name:"Block Pattern", description:"Prioritises controlling central squares and restricting movement." },
+  Gemini: { name:"Calculated Prediction", description:"Uses deeper position evaluation to seek the strongest move." },
+  ChatGPT: { name:"Chaos Shuffle", description:"Chooses unpredictably from several of its strongest legal moves." },
+  Mittens: { name:"Pounce", description:"Prioritises safe captures when an opportunity appears." },
+  Knightmare: { name:"Knightmare Route", description:"Looks for active knight moves and forks." },
+  Wilson: { name:"Godly Queen", description:"Prioritises queen activity and pressure across the board." },
+  "All Bosses Team Up": { name:"Combined Chaos", description:"Cycles through all boss strategies." }
+};
+let teamAbilityTurn = 0;
+function getBossAbility(){
+  if(!selectedBoss) return {name:"Standard Strategy",description:"Uses standard chess evaluation."};
+  if(selectedBoss.name==="All Bosses Team Up"){
+    const teamNames=["GothamChess","Geo","Gemini","ChatGPT","Mittens","Knightmare","Wilson"];
+    const name=teamNames[teamAbilityTurn++ % teamNames.length];
+    return bossAbilities[name];
+  }
+  return bossAbilities[selectedBoss.name] || {name:"Standard Strategy",description:"Uses standard chess evaluation."};
+}
+function chooseAbilityMove(options, ability){
+  if(options.length<2) return options[0];
+  const board=chessGame.board();
+  const scoreMove=move=>{
+    let score=0;
+    const destination=move.to.charCodeAt(0)-97;
+    const rank=Number(move.to[1])-1;
+    const center=3.5-Math.abs(3.5-destination)+3.5-Math.abs(3.5-rank);
+    const pieceValue=botPieceValues[move.piece]||0;
+    if(ability.name==="Queen Pressure"){
+      if(move.captured==="q") score+=5000;
+      if(move.san.includes("+")) score+=250;
+      if(move.piece==="q") score+=center*12;
+    }else if(ability.name==="Block Pattern"){
+      score+=center*35;
+      if(move.piece==="p" && (rank===3||rank===4)) score+=30;
+    }else if(ability.name==="Calculated Prediction"){
+      score+=0; // The normal search score already drives this boss.
+    }else if(ability.name==="Chaos Shuffle"){
+      score+=Math.random()*180;
+    }else if(ability.name==="Pounce"){
+      if(move.captured) score+=botPieceValues[move.captured]*0.8;
+      if(move.captured && move.piece==="p") score-=15;
+    }else if(ability.name==="Knightmare Route"){
+      if(move.piece==="n") score+=180+center*12;
+      if(move.san.includes("+")) score+=100;
+    }else if(ability.name==="Godly Queen"){
+      if(move.piece==="q") score+=220+center*18;
+      if(move.san.includes("+")) score+=80;
+    }
+    if(move.captured) score+=botPieceValues[move.captured]*0.12;
+    return score;
+  };
+  return options.slice().sort((a,b)=>scoreMove(b)-scoreMove(a))[0];
+}
+function showBossAbility(ability){
+  let notice=document.getElementById("boss-ability-notice");
+  if(!notice){
+    notice=document.createElement("div");
+    notice.id="boss-ability-notice";
+    notice.setAttribute("role","status");
+    notice.style.cssText="margin-top:10px;padding:12px 14px;border:1px solid rgba(155,120,255,.45);border-radius:12px;background:rgba(110,75,190,.12);color:var(--text,#fff);font-size:.88rem;line-height:1.45";
+    const sidebar=document.querySelector(".game-sidebar");
+    const statusCard=document.querySelector(".game-status-card");
+    if(sidebar && statusCard) statusCard.insertAdjacentElement("afterend",notice);
+  }
+  if(notice) notice.textContent="⚡ BOSS ABILITY: "+ability.name+" — "+ability.description;
+}
 function scheduleBossMove(){
   botThinking=true;
   updateMatchStatus();
@@ -284,17 +352,20 @@ function scheduleBossMove(){
     if(!chessGame||chessGame.game_over()||twoPlayerMode){botThinking=false;renderBoard();return;}
     const options=orderedBotMoves(chessGame.moves({verbose:true}));
     if(!options.length){botThinking=false;renderBoard();return;}
+    const ability=getBossAbility();
     let best=-Infinity;
     let candidates=[];
     for(const move of options){
       chessGame.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
-      const score=-searchBot(3,-Infinity,Infinity);
+      const score=-searchBot(ability.name==="Calculated Prediction"?4:3,-Infinity,Infinity);
       chessGame.undo();
       if(score>best){best=score;candidates=[move];}
       else if(score===best)candidates.push(move);
     }
-    const choice=candidates[Math.floor(Math.random()*candidates.length)];
+    const ranked=candidates.length?candidates:options;
+    const choice=chooseAbilityMove(ranked,ability);
     chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    showBossAbility(ability);
     botThinking=false;
     renderBoard();
   },350);
