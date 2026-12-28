@@ -360,7 +360,7 @@ function scheduleBossMove(){
       const score=-searchBot(ability.name==="Calculated Prediction"?4:3,-Infinity,Infinity);
       chessGame.undo();
       if(score>best){best=score;candidates=[move];}
-      else if(score===best)candidates.push(move);
+      else if(score>=best-90)candidates.push(move);
     }
     const ranked=candidates.length?candidates:options;
     const choice=chooseAbilityMove(ranked,ability);
@@ -384,7 +384,11 @@ function startMatch(){
   botThinking=false;
   clearPromotion();
   document.getElementById("game-title").textContent=selectedBoss?selectedBoss.name.toUpperCase()+" BATTLE":"CHESS MATCH";
-  document.getElementById("game-subtitle").textContent=twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss");
+  const openingAbility=selectedBoss?(selectedBoss.name==="All Bosses Team Up"?"Combined Chaos":(bossAbilities[selectedBoss.name]?.name||"Standard Strategy")):"Standard Strategy";
+  document.getElementById("game-subtitle").textContent=twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss")+" · Ability: "+openingAbility;
+  const oldNotice=document.getElementById("boss-ability-notice");
+  if(oldNotice) oldNotice.remove();
+  teamAbilityTurn=0;
   document.getElementById("toggle-mode").textContent=twoPlayerMode?"VS BOSS":"2 PLAYERS";
   renderBoard();
   showScreen("game");
