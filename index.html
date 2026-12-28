@@ -191,6 +191,8 @@
         <div class="board-wrap">
           <div class="board-coordinates top-coordinates"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
           <div id="chess-board" class="chess-board" role="group" aria-label="Chess board"></div>
+          <button class="button primary match-cheats-button" id="cheats-button" type="button">✦ CHEATS</button>
+          <p class="geo-obstacle-counter" id="geo-obstacle-counter" hidden></p>
           <div class="board-coordinates bottom-coordinates"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
         </div>
         <aside class="game-sidebar">
@@ -219,6 +221,11 @@
       <p class="game-footnote">Chess.com Neo piece artwork · Standard chess rules in this first playable build.</p>
     </section>
 
+    <dialog id="match-cheats-dialog" class="match-cheats-dialog" aria-labelledby="match-cheats-title">
+      <button class="public-profile-close" id="match-cheats-close" type="button" aria-label="Close cheats">×</button>
+      <span class="account-label">MATCH INVENTORY</span><h2 id="match-cheats-title">YOUR CHEATS</h2>
+      <p id="match-cheats-status">Loading your unlocked cheats…</p><div id="match-cheats-list" class="match-cheats-list"></div>
+    </dialog>
     <section id="coming-soon" class="screen">
       <div class="coming-card">
         <div class="eyebrow">BOSS CHALLENGE</div>
