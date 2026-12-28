@@ -8,7 +8,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const openOffer = () => {
     if (typeof dialog.showModal === "function") dialog.showModal();
-    else window.alert("Lifetime ad-free: US$2.99 one-time. Secure checkout is coming soon; no payment will be taken yet.");
+    else {
+      const price = window.illegalChessPricing?.format(0.99, window.illegalChessPricing.country) || "US$0.99";
+      window.alert("Lifetime ad-free: " + price + " one-time estimated local price. Secure checkout is coming soon; no payment will be taken yet.");
+    }
   };
   const closeOffer = () => {
     if (typeof dialog.close === "function") dialog.close();
