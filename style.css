@@ -571,3 +571,12 @@ body.ad-free-active [data-ad-slot] { display:none !important; }
 .profile-player-card{flex-wrap:wrap}
 .profile-view-button{width:100%;margin-top:3px;padding:10px;font-size:9px}
 @media(max-width:560px){.public-profile-dialog{padding:20px}.public-profile-hero{align-items:center}.public-profile-avatar{flex-basis:48px;width:48px;height:48px}}
+
+/* Geo hazards and match cheat inventory */
+.match-cheats-button{width:100%;margin-top:14px}.geo-obstacle-counter{margin:8px 0;text-align:center;color:var(--muted,#aaa);font-size:.82rem}
+.chess-square.geo-block{background-image:linear-gradient(135deg,#353541,#777784)!important;box-shadow:inset 0 0 0 3px #aaa}
+.chess-square.geo-spike{background-image:linear-gradient(135deg,#702536,#260d17)!important;box-shadow:inset 0 0 0 3px #ff526d}
+.geo-obstacle-marker{position:absolute;z-index:4;font-size:clamp(20px,4vw,36px);font-weight:900;color:#fff;text-shadow:0 2px 8px #000;pointer-events:none}
+.match-cheats-dialog{width:min(520px,calc(100% - 28px));max-height:80vh;overflow:auto;background:var(--panel,#171923);color:var(--text,#fff);border:1px solid rgba(155,120,255,.4);border-radius:18px;padding:24px;box-shadow:0 24px 80px #0009}
+.match-cheats-dialog::backdrop{background:#05060bcc;backdrop-filter:blur(4px)}.match-cheats-dialog h2{margin:8px 0}.match-cheats-dialog p{color:var(--muted,#aaa)}
+.match-cheats-list{display:grid;gap:9px;margin-top:16px}.match-cheat-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px}
