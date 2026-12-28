@@ -37,6 +37,11 @@
     { id:"reality_break", name:"Reality Break", icon:"✴", rarity:"LEGENDARY", price:4800, description:"Breaks normal board rules for a short time." },
     { id:"chaos_dimension", name:"CHAOS DIMENSION", icon:"✹", rarity:"LEGENDARY", price:5000, description:"Unleashes a collection of unpredictable chaos effects." }
   ];
+  // Developer-only shop test cards. These are local simulations and never call the purchase RPC.
+  const developerTestItems = [
+    { id:"test_not_enough_money", name:"Test Not Enough Money", icon:"🧪", rarity:"COMMON", price:NaN, description:"Developer test: displays NaN and simulates an insufficient-coins result.", testMode:"insufficient" },
+    { id:"test_enough_money", name:"Test Enough Money", icon:"🧪", rarity:"COMMON", price:0, description:"Developer test: displays 0 and simulates a successful free purchase.", testMode:"free" }
+  ];
   let user = null;
   let owned = [];
   let coins = 0;
@@ -49,7 +54,8 @@
   function render() {
     balance.textContent = developer ? "∞" : coins.toLocaleString();
     grid.replaceChildren();
-    catalogue.forEach(item => {
+    const visibleCatalogue = developer ? [...catalogue, ...developerTestItems] : catalogue;
+    visibleCatalogue.forEach(item => {
       const isOwned = owned.includes(item.name);
       const card = document.createElement("article");
       card.className = "shop-card";
@@ -73,7 +79,7 @@
       const buy = document.createElement("button");
       buy.type = "button";
       buy.className = "button " + (isOwned ? "secondary" : "primary");
-      buy.textContent = isOwned ? "OWNED ✓" : (developer ? "UNLOCK FREE" : "BUY CHEAT");
+      buy.textContent = isOwned ? "OWNED ✓" : (item.testMode ? "TEST BUY" : (developer ? "UNLOCK FREE" : "BUY CHEAT"));
       buy.disabled = isOwned || !user;
       buy.addEventListener("click", () => purchase(item, buy));
       footer.append(cost, buy);
@@ -114,6 +120,18 @@
     }
     button.disabled = true;
     button.textContent = "PURCHASING…";
+    if (item.testMode === "insufficient") {
+      button.disabled = false;
+      button.textContent = "TEST BUY";
+      setStatus("Not enough coins for this test item. (Simulated — no coins changed)", true);
+      return;
+    }
+    if (item.testMode === "free") {
+      owned = [...owned, item.name];
+      render();
+      setStatus("Test purchase successful! The 0-coin test item was unlocked locally. No coins were charged.");
+      return;
+    }
     const { data, error } = await client.rpc("purchase_cheat", { p_cheat_id:item.id });
     if (error) {
       button.disabled = false;
