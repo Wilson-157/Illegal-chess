@@ -223,7 +223,7 @@ function makeMove(from,to,promotion){
   if(isPathBlocked({from,to}))return;
   const result=chessGame.move({from,to,promotion:promotion||"q"});
   if(!result)return;
-  if(obstacleAt(to)==="spike"&&result.piece!=="k"){geoObstacles[to]=null;delete geoObstacles[to];chessGame.remove(to);gameStatus.textContent="▲ SPIKE! "+result.piece.toUpperCase()+" removed."; }
+  if(obstacleAt(to)==="spike"&&result.piece!=="k"){chessGame.remove(to);gameStatus.textContent="▲ SPIKE! "+result.piece.toUpperCase()+" removed."; }
   selectedSquare=null;
   clearPromotion();
   renderBoard();
@@ -232,9 +232,9 @@ function makeMove(from,to,promotion){
 function handleSquareClick(name){
   if(!chessGame||chessGame.game_over()||botThinking||pendingPromotion)return;
   const piece=chessGame.get(name);
+  if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
+  if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;renderBoard();return;}
   if(selectedSquare){
-    if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
-    if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;renderBoard();return;}
     const moves=availableMoves(selectedSquare).filter(m=>m.to===name);
     if(moves.length){
       if(moves.some(m=>m.promotion)){showPromotion(selectedSquare,name,moves);return;}
@@ -458,7 +458,7 @@ function activateMatchCheat(name){
  if(name==="Board Flip"){boardFlipped=!boardFlipped;renderBoard();}
  else if(name==="Undo Everything"){if(chessGame.history().length){chessGame.undo();if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();}selectedSquare=null;clearPromotion();renderBoard();}
  else if(name==="Self-Capture"){cheatStatus.textContent="Click one of your non-king pieces to remove it.";cheatDialog.close();return;}
- else {showBossAbility({name:"CHEAT ACTIVATED",description:name+" activated for this match."});}
+ else {cheatStatus.textContent=name+" is unlocked, but its match effect is not implemented yet.";return;}
  cheatDialog.close();
 }
 document.getElementById("cheats-button").addEventListener("click",async()=>{await loadMatchCheats();cheatDialog.showModal();});
