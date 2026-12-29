@@ -445,7 +445,7 @@ async function loadMatchCheats(){
  const {data:s}=await db.auth.getSession(),user=s.session?.user;if(!user){cheatStatus.textContent="Sign in to use saved cheats.";return;}
  const {data,error}=await db.from("player_profiles").select("unlocked_cheats,is_developer").eq("user_id",user.id).single();
  if(error){cheatStatus.textContent="Could not load cheats: "+error.message;return;}
- matchCheats=data.is_developer===true?cheatNames:(Array.isArray(data.unlocked_cheats)?data.unlocked_cheats:[]);
+ matchCheats=data.is_developer===true?cheatNames:Array.from(new Set([...(Array.isArray(data.unlocked_cheats)?data.unlocked_cheats:[]),"Sniper"]));
  renderMatchCheats();
 }
 function renderMatchCheats(){
