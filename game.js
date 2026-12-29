@@ -234,6 +234,7 @@ function handleSquareClick(name){
   const piece=chessGame.get(name);
   if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
   if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;renderBoard();return;}
+  if(activeMatchCheat==="Sniper"&&piece&&piece.color==="b"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;gameStatus.textContent="🎯 SNIPER! Opponent piece removed.";renderBoard();return;}
   if(selectedSquare){
     const moves=availableMoves(selectedSquare).filter(m=>m.to===name);
     if(moves.length){
@@ -438,7 +439,7 @@ playSelected.addEventListener("click",()=>{
 });
 
 const cheatDialog=document.getElementById("match-cheats-dialog"),cheatList=document.getElementById("match-cheats-list"),cheatStatus=document.getElementById("match-cheats-status");
-const cheatNames=["Earthquake","Reverse Controls","Shield","Freeze Time","Lightning Strike","Piece Swap","Tornado Spin","Random Teleport","Body Switch","Self-Capture","Immortal","Board Flip","Black Hole","Ghost Mode","Clone Army","Gravity Glitch","Dimension Rift","Time Loop","Mirror World","Rook Rocket","Bishop Portal","Queen Factory","Meteor Shower","Undo Everything","Army of Queens","Kingzilla","Reality Corruption","Reality Break","CHAOS DIMENSION","Laser Queen"];
+const cheatNames=["Earthquake","Reverse Controls","Shield","Freeze Time","Lightning Strike","Piece Swap","Tornado Spin","Random Teleport","Body Switch","Self-Capture","Sniper","Immortal","Board Flip","Black Hole","Ghost Mode","Clone Army","Gravity Glitch","Dimension Rift","Time Loop","Mirror World","Rook Rocket","Bishop Portal","Queen Factory","Meteor Shower","Undo Everything","Army of Queens","Kingzilla","Reality Corruption","Reality Break","CHAOS DIMENSION","Laser Queen"];
 async function loadMatchCheats(){
  const db=window.illegalChessSupabase;matchCheats=[];cheatList.replaceChildren();if(!db){cheatStatus.textContent="Sign in to load your cheats.";return;}
  const {data:s}=await db.auth.getSession(),user=s.session?.user;if(!user){cheatStatus.textContent="Sign in to use saved cheats.";return;}
@@ -459,6 +460,7 @@ function activateMatchCheat(name){
  if(name==="Board Flip"){boardFlipped=!boardFlipped;renderBoard();}
  else if(name==="Undo Everything"){if(chessGame.history().length){chessGame.undo();if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();}selectedSquare=null;clearPromotion();renderBoard();}
  else if(name==="Self-Capture"){cheatStatus.textContent="Click one of your non-king pieces to remove it.";cheatDialog.close();return;}
+ else if(name==="Sniper"){cheatStatus.textContent="SNIPER READY — click one opposing non-king piece to remove it.";cheatDialog.close();return;}
  else {cheatStatus.textContent=name+" is unlocked, but its match effect is not implemented yet.";return;}
  cheatDialog.close();
 }
