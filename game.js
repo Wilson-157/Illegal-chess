@@ -84,7 +84,7 @@ let boardFlipped=false;
 let twoPlayerMode=false;
 let botThinking=false;
 let bossRewardRequested=false;
-let geoObstacles={};let geoBlocksPlaced=0;let matchCheats=[];let activeMatchCheat=null;let laserQueenMode=false;
+let geoObstacles={};let geoBlocksPlaced=0;let matchCheats=[];let activeMatchCheat=null;let laserQueenMode=false;let matchCheatDeveloper=false;
 const chessBoard=document.getElementById("chess-board");
 const gameStatus=document.getElementById("game-status");
 const gameTurn=document.getElementById("game-turn");
@@ -235,6 +235,19 @@ function handleSquareClick(name){
   if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
   if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;renderBoard();return;}
   if(activeMatchCheat==="Sniper"&&piece&&piece.color==="b"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;gameStatus.textContent="🎯 SNIPER! Opponent piece removed.";renderBoard();return;}
+  if(activeMatchCheat==="Grenade"){
+    let removed=0;
+    const centerRow=8-Number(name[1]),centerCol=files.indexOf(name[0]);
+    for(let row=Math.max(0,centerRow-1);row<=Math.min(7,centerRow+1);row++){
+      for(let col=Math.max(0,centerCol-1);col<=Math.min(7,centerCol+1);col++){
+        const target=squareName(row,col),targetPiece=chessGame.get(target);
+        if(targetPiece&&targetPiece.type!=="k"){chessGame.remove(target);removed++;}
+      }
+    }
+    activeMatchCheat=null;selectedSquare=null;
+    gameStatus.textContent="💥 GRENADE! "+removed+" non-king piece(s) removed in the 3×3 area. Kings are protected.";
+    renderBoard();return;
+  }
   if(selectedSquare){
     const moves=availableMoves(selectedSquare).filter(m=>m.to===name);
     if(moves.length){
@@ -439,19 +452,20 @@ playSelected.addEventListener("click",()=>{
 });
 
 const cheatDialog=document.getElementById("match-cheats-dialog"),cheatList=document.getElementById("match-cheats-list"),cheatStatus=document.getElementById("match-cheats-status");
-const cheatNames=["Earthquake","Reverse Controls","Shield","Freeze Time","Lightning Strike","Piece Swap","Tornado Spin","Random Teleport","Body Switch","Self-Capture","Sniper","Immortal","Board Flip","Black Hole","Ghost Mode","Clone Army","Gravity Glitch","Dimension Rift","Time Loop","Mirror World","Rook Rocket","Bishop Portal","Queen Factory","Meteor Shower","Undo Everything","Army of Queens","Kingzilla","Reality Corruption","Reality Break","CHAOS DIMENSION","Laser Queen"];
+const cheatNames=["Earthquake","Reverse Controls","Shield","Freeze Time","Lightning Strike","Piece Swap","Tornado Spin","Random Teleport","Body Switch","Self-Capture","Sniper","Grenade","Immortal","Board Flip","Black Hole","Ghost Mode","Clone Army","Gravity Glitch","Dimension Rift","Time Loop","Mirror World","Rook Rocket","Bishop Portal","Queen Factory","Meteor Shower","Undo Everything","Army of Queens","Kingzilla","Reality Corruption","Reality Break","CHAOS DIMENSION","Laser Queen"];
 async function loadMatchCheats(){
  const db=window.illegalChessSupabase;matchCheats=[];cheatList.replaceChildren();if(!db){cheatStatus.textContent="Sign in to load your cheats.";return;}
  const {data:s}=await db.auth.getSession(),user=s.session?.user;if(!user){cheatStatus.textContent="Sign in to use saved cheats.";return;}
  const {data,error}=await db.from("player_profiles").select("unlocked_cheats,is_developer").eq("user_id",user.id).single();
  if(error){cheatStatus.textContent="Could not load cheats: "+error.message;return;}
- matchCheats=data.is_developer===true?cheatNames:Array.from(new Set([...(Array.isArray(data.unlocked_cheats)?data.unlocked_cheats:[]),"Sniper"]));
+ matchCheatDeveloper=data.is_developer===true;
+ matchCheats=matchCheatDeveloper?cheatNames:Array.from(new Set([...(Array.isArray(data.unlocked_cheats)?data.unlocked_cheats:[]),"Sniper"]));
  renderMatchCheats();
 }
 function renderMatchCheats(){
  cheatList.replaceChildren();if(!matchCheats.length){cheatStatus.textContent="No unlocked cheats yet.";return;}
  cheatStatus.textContent=matchCheats.length+" cheats available.";
- matchCheats.forEach(name=>{const row=document.createElement("div");row.className="match-cheat-row";const label=document.createElement("strong");label.textContent=name;const btn=document.createElement("button");btn.type="button";btn.className="button primary";btn.textContent="USE";btn.addEventListener("click",()=>activateMatchCheat(name));row.append(label,btn);cheatList.append(row);});
+ matchCheats.forEach(name=>{const row=document.createElement("div");row.className="match-cheat-row";const label=document.createElement("strong");label.textContent=name+(matchCheatDeveloper&&(name==="Sniper"||name==="Grenade")?" · ∞":"");const btn=document.createElement("button");btn.type="button";btn.className="button primary";btn.textContent="USE";btn.addEventListener("click",()=>activateMatchCheat(name));row.append(label,btn);cheatList.append(row);});
 }
 function activateMatchCheat(name){
  if(!chessGame||chessGame.game_over()){cheatStatus.textContent="No active match.";return;}
@@ -460,7 +474,8 @@ function activateMatchCheat(name){
  if(name==="Board Flip"){boardFlipped=!boardFlipped;renderBoard();}
  else if(name==="Undo Everything"){if(chessGame.history().length){chessGame.undo();if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();}selectedSquare=null;clearPromotion();renderBoard();}
  else if(name==="Self-Capture"){cheatStatus.textContent="Click one of your non-king pieces to remove it.";cheatDialog.close();return;}
- else if(name==="Sniper"){cheatStatus.textContent="SNIPER READY — click one opposing non-king piece to remove it.";cheatDialog.close();return;}
+ else if(name==="Sniper"){cheatStatus.textContent="SNIPER READY — click one opposing non-king piece to remove it. "+(matchCheatDeveloper?"Unlimited uses.":"");cheatDialog.close();return;}
+ else if(name==="Grenade"){cheatStatus.textContent="💥 GRENADE READY — click a square to affect the surrounding 3×3 area. Kings are protected. "+(matchCheatDeveloper?"Unlimited uses.":"");cheatDialog.close();return;}
  else {cheatStatus.textContent=name+" is unlocked, but its match effect is not implemented yet.";return;}
  cheatDialog.close();
 }
