@@ -22,6 +22,26 @@
     note.classList.toggle("spin-error", error);
   }
 
+  function malaysiaDateKey(value) {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kuala_Lumpur",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date(value));
+  }
+
+  function nextMalaysiaMidnight() {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kuala_Lumpur",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const part = type => Number(parts.find(item => item.type === type)?.value);
+    return new Date(Date.UTC(part("year"), part("month") - 1, part("day") + 1) - 8 * 60 * 60 * 1000);
+  }
+
   function formatTime(ms) {
     const total = Math.max(0, Math.ceil(ms / 1000));
     const hours = Math.floor(total / 3600);
@@ -77,19 +97,17 @@
       return;
     }
 
-    if (data.daily_spin_last_claimed_at) {
-      const nextAt = new Date(new Date(data.daily_spin_last_claimed_at).getTime() + 24 * 60 * 60 * 1000);
-      if (nextAt.getTime() > Date.now()) {
-        startCooldown(nextAt.toISOString());
-        return;
-      }
+    if (data.daily_spin_last_claimed_at &&
+        malaysiaDateKey(data.daily_spin_last_claimed_at) === malaysiaDateKey(Date.now())) {
+      startCooldown(nextMalaysiaMidnight().toISOString());
+      return;
     }
     cooldownUntil = null;
     if (countdownTimer) clearInterval(countdownTimer);
     countdownTimer = null;
     button.disabled = false;
     button.textContent = "SPIN THE WHEEL";
-    setNote("One reward every 24 hours. Odds are shown below.");
+    setNote("One spin per Malaysia calendar day. Resets at 12:00 AM MYT.");
   }
 
   async function claim() {
