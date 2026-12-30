@@ -89,7 +89,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats,avatar_url,is_developer,is_verified")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,avatar_url,is_developer,is_verified")
       .eq("user_id", user.id)
       .single();
 
@@ -110,6 +110,8 @@
     document.getElementById("account-boss-level").textContent = String(data.boss_level || 1);
     const cheats = Array.isArray(data.unlocked_cheats) ? data.unlocked_cheats : [];
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
+    const titles = Array.isArray(data.unlocked_titles) ? data.unlocked_titles : [];
+    document.getElementById("account-unlocked-titles").textContent = titles.length ? titles.join(" · ") : "No titles yet";
     message(profileMessage, "Profile synced successfully.");
   }
 
@@ -241,6 +243,8 @@
     document.getElementById("public-profile-level").textContent = String(profile.boss_level || 1);
     document.getElementById("public-profile-coins").textContent =
       profile.is_developer === true ? "∞" : Number(profile.coins || 0).toLocaleString();
+    const publicTitles = Array.isArray(profile.unlocked_titles) ? profile.unlocked_titles : [];
+    document.getElementById("public-profile-titles").textContent = publicTitles.length ? publicTitles.join(" · ") : "No titles unlocked yet";
     const avatar = document.getElementById("public-profile-avatar");
     const oldImage = avatar.querySelector("img");
     if (oldImage) oldImage.remove();
@@ -341,7 +345,11 @@
       wallet.className = "profile-coins";
       wallet.innerHTML = '<span class="coin-symbol" aria-label="coins"></span><span>' + (profile.is_developer === true ? "∞ COINS" : Number(profile.coins || 0).toLocaleString() + " COINS") + "</span>";
       stats.append(level, wallet);
-      details.append(nameRow, id, stats);
+      const titleLine = document.createElement("p");
+      titleLine.className = "profile-player-titles";
+      const titles = Array.isArray(profile.unlocked_titles) ? profile.unlocked_titles : [];
+      titleLine.textContent = titles.length ? "🏆 " + titles.join(" · ") : "No titles unlocked yet";
+      details.append(nameRow, id, stats, titleLine);
       const viewButton = document.createElement("button");
       viewButton.type = "button";
       viewButton.className = "button secondary profile-view-button";
