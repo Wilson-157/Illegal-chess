@@ -89,7 +89,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,avatar_url,is_developer,is_verified")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,equipped_title,avatar_url,is_developer,is_verified")
       .eq("user_id", user.id)
       .single();
 
@@ -112,9 +112,59 @@
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
     const titles = Array.isArray(data.unlocked_titles) ? data.unlocked_titles : [];
     document.getElementById("account-unlocked-titles").textContent = titles.length ? titles.join(" · ") : "No titles yet";
+    renderTitleOptions(titles, data.equipped_title || "");
     message(profileMessage, "Profile synced successfully.");
   }
 
+
+  function renderTitleOptions(titles, equippedTitle) {
+    const select = document.getElementById("title-select");
+    const equipped = document.getElementById("account-equipped-title");
+    if (!select || !equipped) return;
+    select.replaceChildren();
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "NONE";
+    select.appendChild(none);
+    titles.forEach(title => {
+      const option = document.createElement("option");
+      option.value = title;
+      option.textContent = title;
+      select.appendChild(option);
+    });
+    select.value = titles.includes(equippedTitle) ? equippedTitle : "";
+    equipped.textContent = select.value || "NONE";
+    const button = document.getElementById("equip-title-button");
+    if (button) button.disabled = titles.length === 0;
+  }
+
+  const equipTitleButton = document.getElementById("equip-title-button");
+  if (equipTitleButton) equipTitleButton.addEventListener("click", async () => {
+    if (!currentUser) return;
+    const select = document.getElementById("title-select");
+    const titleStatus = document.getElementById("title-message");
+    const chosenTitle = select ? select.value : "";
+    setBusy(equipTitleButton, true, "SAVING…", "EQUIP TITLE");
+    message(titleStatus, "Saving your equipped title…");
+    const { data, error } = await client.rpc("equip_player_title", { p_title: chosenTitle || null });
+    if (error) {
+      message(titleStatus, "Could not equip title: " + error.message);
+    } else {
+      const savedTitle = typeof data === "string" ? data : (data || "");
+      const display = document.getElementById("account-equipped-title");
+      if (display) display.textContent = savedTitle || "NONE";
+      if (select) select.value = savedTitle;
+      message(titleStatus, savedTitle ? "Title equipped successfully!" : "Your title has been removed.");
+      loadPublicProfiles();
+    }
+    setBusy(equipTitleButton, false, "SAVING…", "EQUIP TITLE");
+  });
+
+  const titleSelect = document.getElementById("title-select");
+  if (titleSelect) titleSelect.addEventListener("change", () => {
+    const equipped = document.getElementById("account-equipped-title");
+    if (equipped) equipped.textContent = titleSelect.value || "NONE";
+  });
 
   function setSummaryAvatar(url, displayName) {
     if (!summaryAvatarImage || !summaryAvatarFallback) return;
@@ -245,6 +295,7 @@
       profile.is_developer === true ? "∞" : Number(profile.coins || 0).toLocaleString();
     const publicTitles = Array.isArray(profile.unlocked_titles) ? profile.unlocked_titles : [];
     document.getElementById("public-profile-titles").textContent = publicTitles.length ? publicTitles.join(" · ") : "No titles unlocked yet";
+    document.getElementById("public-profile-equipped").textContent = profile.equipped_title || "NONE";
     const avatar = document.getElementById("public-profile-avatar");
     const oldImage = avatar.querySelector("img");
     if (oldImage) oldImage.remove();
@@ -349,7 +400,10 @@
       titleLine.className = "profile-player-titles";
       const titles = Array.isArray(profile.unlocked_titles) ? profile.unlocked_titles : [];
       titleLine.textContent = titles.length ? "🏆 " + titles.join(" · ") : "No titles unlocked yet";
-      details.append(nameRow, id, stats, titleLine);
+      const equippedLine = document.createElement("p");
+      equippedLine.className = "profile-player-equipped";
+      equippedLine.textContent = "★ " + (profile.equipped_title || "NO TITLE EQUIPPED");
+      details.append(nameRow, id, stats, equippedLine, titleLine);
       const viewButton = document.createElement("button");
       viewButton.type = "button";
       viewButton.className = "button secondary profile-view-button";
