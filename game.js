@@ -2,16 +2,16 @@ const knightmareArt = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('
 
 const geoArt = "data:image/webp;base64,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";
 
-const wilsonArt = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17102f"/><stop offset="1" stop-color="#070b18"/></linearGradient><linearGradient id="piece" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#77718d"/><stop offset=".24" stop-color="#28263a"/><stop offset=".68" stop-color="#090b14"/><stop offset="1" stop-color="#514568"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#d9a83f"/><stop offset="1" stop-color="#76501d"/></linearGradient><filter id="purpleGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="5" y="5" width="230" height="230" rx="25" fill="url(#bg)" stroke="#8e6bff" stroke-width="2.5"/><path d="M30 191L50 75M210 191L190 75" stroke="#8e6bff" stroke-opacity=".17" stroke-width="2"/><circle cx="120" cy="112" r="86" fill="#8c5cff" opacity=".09"/><ellipse cx="120" cy="211" rx="76" ry="9" fill="#02030a"/><path d="M63 192c4-15 12-24 25-31l8-20h48l8 20c13 7 21 16 25 31l-10 12H73z" fill="url(#piece)" stroke="#a88aff" stroke-width="2.5"/><path d="M82 191l12-23h52l12 23z" fill="#171425" stroke="#d5b35f" stroke-width="2"/><path d="M91 138c-8-13-11-28-8-44l8-22h58l8 22c3 16 0 31-8 44l-16 17h-26z" fill="url(#piece)" stroke="#9b83d0" stroke-width="3"/><path d="M89 83l-10-28 20 10 21-27 21 27 20-10-10 28z" fill="url(#gold)" stroke="#fff0b0" stroke-width="2.5" stroke-linejoin="round"/><path d="M112 38V20h16v18" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/><path d="M93 103l17-6 10 7 10-7 17 6-5 20-22 9-22-9z" fill="#090a16" stroke="#4e426e" stroke-width="2"/><path d="M100 109l12-4 6 5-11 5zM122 110l6-5 12 4-7 6z" fill="#c7a5ff" filter="url(#purpleGlow)"/><path d="M111 128l9 4 9-4" fill="none" stroke="#d5c4ff" stroke-width="2.5" stroke-linecap="round"/><path d="M75 194h90" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/><path d="M120 144v23" stroke="#a98cff" stroke-opacity=".65" stroke-width="2"/><text x="120" y="225" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" letter-spacing="3" fill="#e9ddff">WILSON</text></svg>');
+const wilsonArt = "assets/wilson-evil-twin.svg";
 
 const bosses = [
-  {level:1,name:"GothamChess",icon:"♛",sprite:"https://images.chesscomfiles.com/uploads/v1/user/99160738.5f902cbb.160x160o.367c1d9b4a8d.png",description:"The official Chess.com GothamChess-Bot portrait. He plays fairly and never cheats.",reward:"Queen Spawner",quote:"Chatgpt has did 999 blunders today, can you do more than him?"},
-  {level:2,name:"Geo",icon:"◆",sprite:geoArt,description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer — both block types",quote:"You thought this board was safe? Watch your step!"},
-  {level:3,name:"Gemini",icon:"✦",description:"Gemini’s official four-point sparkle logo.",reward:"Gun",quote:"I've calculated your next move. Have you?"},
-  {level:4,name:"ChatGPT",icon:"✦",sprite:"https://upload.wikimedia.org/wikipedia/commons/6/66/OpenAI_logo_2025_%28symbol%29.svg",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
-  {level:5,name:"Mittens",icon:"♟",sprite:"https://images.chesscomfiles.com/uploads/v1/chess_term/a67304b0-af01-11ed-b067-65a46aef286f.30b6b71e.630x354o.3ff51f34566f%402x.png",description:"The Chess.com Mittens cat portrait. No cheats. Just terrifying chess strength.",reward:"Body Swap",quote:"Meow. I don't need cheats to defeat you."},
-  {level:6,name:"Knightmare",icon:"♘",portraitClass:"knightmare-symbol",description:"A simple black chess-knight piece with a classic horse-head silhouette.",reward:"Double Jump",quote:"Keep moving. I never miss a chance to catch you."},
-  {level:10,name:"Wilson",icon:"♛",sprite:wilsonArt,description:"The Level 10 boss. His pieces are godly. His queen moves like a normal queen and can also jump in L-shapes: 2+1, 3+1, or 4+1 squares, in any direction.",reward:"Laser Queen",quote:"I don’t cheat. My pieces are just godly. 😎"}
+  {level:1,name:"GothamChess",icon:"♛",sprite:"https://images.chesscomfiles.com/uploads/v1/user/99160738.5f902cbb.160x160o.367c1d9b4a8d.png",description:"The official Chess.com GothamChess-Bot portrait. He plays fairly and never cheats.",reward:"Queen Spawner",title:"THE GRANDMASTER",quote:"Chatgpt has did 999 blunders today, can you do more than him?"},
+  {level:2,name:"Geo",icon:"◆",sprite:geoArt,description:"The default Geometry Dash cube. Uses original GD-style blocks and spikes.",reward:"Block Placer — both block types",title:"GEOMETRY BREAKER",secretTitle:"THE CREATOR",quote:"You thought this board was safe? Watch your step!"},
+  {level:3,name:"Gemini",icon:"✦",description:"Gemini’s official four-point sparkle logo.",reward:"Gun",title:"AI OVERLORD",quote:"I've calculated your next move. Have you?"},
+  {level:4,name:"ChatGPT",icon:"✦",sprite:"https://upload.wikimedia.org/wikipedia/commons/6/66/OpenAI_logo_2025_%28symbol%29.svg",description:"The chaos engine. Ten seconds. No rules. Then everything resets.",reward:"CHATGOT CHAOS",title:"CHATGPT CONQUEROR",quote:"Ten seconds. Unlimited chaos. Try not to break the universe."},
+  {level:5,name:"Mittens",icon:"♟",sprite:"https://images.chesscomfiles.com/uploads/v1/chess_term/a67304b0-af01-11ed-b067-65a46aef286f.30b6b71e.630x354o.3ff51f34566f%402x.png",description:"The Chess.com Mittens cat portrait. No cheats. Just terrifying chess strength.",reward:"Body Swap",title:"CATASTROPHE",quote:"Meow. I don't need cheats to defeat you."},
+  {level:6,name:"Knightmare",icon:"♘",portraitClass:"knightmare-symbol",description:"A simple black chess-knight piece with a classic horse-head silhouette.",reward:"Double Jump",title:"NIGHTMARE ENDER",quote:"Keep moving. I never miss a chance to catch you."},
+  {level:10,name:"Wilson",icon:"♛",sprite:wilsonArt,description:"The Level 10 boss. His pieces are godly. His queen moves like a normal queen and can also jump in L-shapes: 2+1, 3+1, or 4+1 squares, in any direction.",reward:"Laser Queen",title:"THE DEVELOPER'S DOWNFALL",quote:"I don’t cheat. My pieces are just godly. 😎"}
 ];
 
 const teamBoss = {
@@ -19,6 +19,7 @@ const teamBoss = {
   name:"All Bosses Team Up",
   icon:"♚",
   reward:"Common Random Cheat · Legendary Random Cheat · Laser Queen",
+  title:"IMPOSSIBLE VICTOR",
   quote:"ChatGPT: I'm literally playing against six bosses. 💀"
 };
 
@@ -44,7 +45,7 @@ const bossGrid=document.getElementById("boss-grid");
 bosses.forEach(boss=>{
   const card=document.createElement("article");
   card.className="boss-card";
-  card.innerHTML=bossPortrait(boss)+ '<h3>LEVEL '+boss.level+' · '+boss.name+'</h3><p>'+boss.description+'</p><span class="reward">🏆 '+boss.reward+'</span>';
+  card.innerHTML=bossPortrait(boss)+ '<h3>LEVEL '+boss.level+' · '+boss.name+'</h3><p>'+boss.description+'</p><span class="reward">🏆 '+boss.reward+'</span>'+(boss.title?'<span class="boss-card-title">TITLE: '+boss.title+'</span>':'')+(boss.secretTitle?'<span class="boss-card-title secret">SECRET TITLE: '+boss.secretTitle+'</span>':'');
   bossGrid.appendChild(card);
 });
 
@@ -61,7 +62,7 @@ selectableBosses.forEach(boss=>{
   card.type="button";
   card.className="boss-select-card";
   card.setAttribute("aria-pressed","false");
-  card.innerHTML=bossPortrait(boss,"boss-portrait boss-select-portrait")+'<span class="select-indicator"></span><span class="boss-level">LEVEL '+boss.level+'</span><span class="boss-select-name">'+boss.name+'</span><span class="boss-select-reward">REWARD: '+boss.reward+'</span>';
+  card.innerHTML=bossPortrait(boss,"boss-portrait boss-select-portrait")+'<span class="select-indicator"></span><span class="boss-level">LEVEL '+boss.level+'</span><span class="boss-select-name">'+boss.name+'</span><span class="boss-select-reward">REWARD: '+boss.reward+'</span>'+(boss.title?'<span class="boss-select-reward">TITLE: '+boss.title+'</span>':'')+(boss.secretTitle?'<span class="boss-select-reward secret">SECRET: '+boss.secretTitle+'</span>':'');
   card.addEventListener("click",()=>{
     selectedBoss=boss;
     selectionGrid.querySelectorAll(".boss-select-card").forEach(item=>{
@@ -117,9 +118,15 @@ async function claimBossVictoryReward(level){
     gameStatus.textContent += " · Reward could not be saved.";
     return;
   }
+  const titleList=document.getElementById("account-unlocked-titles");
+  if(data?.unlocked_titles && titleList){
+    titleList.textContent=data.unlocked_titles.length?data.unlocked_titles.join(" · "):"No titles yet";
+  }
   if(data?.ok){
     const amount=Number(data.coins_awarded||0);
-    gameStatus.textContent += " · +" + amount.toLocaleString() + " coins!";
+    let titleMessage=data.title_unlocked?" · TITLE UNLOCKED: "+data.title_unlocked:"";
+    if(data.secret_title_unlocked) titleMessage+=" · SECRET TITLE: "+data.secret_title_unlocked;
+    gameStatus.textContent += " · +"+amount.toLocaleString()+" coins!"+titleMessage;
     const accountCoins=document.getElementById("account-coins");
     if(accountCoins && accountCoins.textContent!=="∞" && Number.isFinite(Number(data.coins))){
       accountCoins.textContent=Number(data.coins).toLocaleString();
