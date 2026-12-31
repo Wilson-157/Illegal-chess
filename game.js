@@ -296,6 +296,7 @@ function handleSquareClick(name){
   const piece=chessGame.get(name);
   if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
   if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;gameStatus.textContent="Self-Capture used.";renderBoard();return;}
+  if(activeMatchCheat==="Body Switch"&&piece&&piece.color==="b"&&piece.type!=="k"){chessGame.remove(name);chessGame.put({type:piece.type,color:"w"},name);activeMatchCheat=null;selectedSquare=null;gameStatus.textContent="🔄 BODY SWITCH! The piece now belongs to you.";renderBoard();return;}
   if((activeMatchCheat==="Sniper"||activeMatchCheat==="Lightning Strike")&&piece&&piece.color==="b"&&piece.type!=="k"){const used=activeMatchCheat;chessGame.remove(name);activeMatchCheat=null;if(used==="Sniper")cheatReloadPending.Sniper=true;selectedSquare=null;gameStatus.textContent="🎯 "+used.toUpperCase()+"! Opponent piece removed.";renderBoard();return;}
   if(["Grenade","Black Hole","Meteor Shower"].includes(activeMatchCheat)){
     let removed=0;const used=activeMatchCheat,radius=used==="Grenade"?1:used==="Black Hole"?0:2,cr=8-Number(name[1]),cc=files.indexOf(name[0]);
@@ -322,7 +323,6 @@ function handleSquareClick(name){
       return;
     }
   }
-  if(window.illegalChessReverse){if(piece&&piece.color==="b")selectedSquare=name;else if(piece&&piece.color==="w")selectedSquare=null;renderBoard();return;}
   if(piece&&piece.color===chessGame.turn()){
     selectedSquare=name;
   }else{
@@ -466,8 +466,15 @@ function scheduleBossMove(){
     }
     const ranked=candidates.length?candidates:options;
     const choice=chooseAbilityMove(ranked,ability);
-    const bossMove=window.illegalChessFreeze?null:chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    const shieldBlocks=!!window.illegalChessShield&&choice.captured&&chessGame.get(choice.to)?.color==="w";
+    const bossMove=(window.illegalChessFreeze||shieldBlocks)?null:chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
     if(window.illegalChessFreeze){window.illegalChessFreeze=false;gameStatus.textContent="⏸️ Freeze Time! The boss skipped its turn.";}
+    if(shieldBlocks){window.illegalChessShield=false;gameStatus.textContent="🛡️ Shield blocked the boss's capture!";}
+    if(bossMove&&bossMove.color==="b"&&bossMove.captured&&window.illegalChessImmortal){
+      chessGame.put({type:bossMove.captured,color:"w"},choice.from);
+      window.illegalChessImmortal=false;
+      gameStatus.textContent="♾️ IMMORTAL restored your captured piece.";
+    }
     if(bossMove&&bossMove.color==="b"&&bossMove.captured){
       if(bossMove.captured==="q"){
         gothamCommentary("Holy free piece.");
@@ -607,7 +614,7 @@ function activateMatchCheat(name){
  else if(name==="Undo Everything"||name==="Time Loop"){if(chessGame.history().length){chessGame.undo();if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();}selectedSquare=null;clearPromotion();renderBoard();activeMatchCheat=null;}
  else if(name==="Shield"){window.illegalChessShield=true;cheatStatus.textContent="SHIELD ACTIVE — blocks the next capture of your piece.";activeMatchCheat=null;}
  else if(name==="Freeze Time"){window.illegalChessFreeze=true;cheatStatus.textContent="FREEZE TIME ACTIVE — the boss skips its next turn.";activeMatchCheat=null;}
- else if(name==="Reverse Controls"){window.illegalChessReverse=!window.illegalChessReverse;cheatStatus.textContent="REVERSE CONTROLS "+(window.illegalChessReverse?"ON":"OFF");activeMatchCheat=null;}
+ else if(name==="Reverse Controls"){boardFlipped=!boardFlipped;renderBoard();cheatStatus.textContent="REVERSE CONTROLS activated — board orientation reversed.";activeMatchCheat=null;}
  else if(name==="Immortal"){window.illegalChessImmortal=true;cheatStatus.textContent="IMMORTAL ACTIVE — restores your next captured piece.";activeMatchCheat=null;}
  else if(name==="Army of Queens"){for(let r=0;r<8;r++)for(let col=0;col<8;col++){const sq=squareName(r,col),p=chessGame.get(sq);if(p&&p.color==="w"&&p.type==="p"){chessGame.remove(sq);chessGame.put({type:"q",color:"w"},sq);}}renderBoard();activeMatchCheat=null;}
  else if(["Earthquake","Gravity Glitch","Dimension Rift","Reality Corruption","Reality Break","CHAOS DIMENSION","Mirror World","Tornado Spin"].includes(name)){
