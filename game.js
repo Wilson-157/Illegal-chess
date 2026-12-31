@@ -79,6 +79,9 @@ selectableBosses.forEach(boss=>{
 });
 
 let chessGame=null;
+let onlineMatch=null;
+let onlineMovePending=false;
+let onlineFinishNotified=false;
 let selectedSquare=null;
 let pendingPromotion=null;
 let boardFlipped=false;
@@ -141,6 +144,13 @@ async function claimBossVictoryReward(level){
 function updateMatchStatus(){
   if(!chessGame)return;
   if(chessGame.in_checkmate()){
+    if(onlineMatch){
+      const winnerColor=chessGame.turn()==="w"?"b":"w";
+      gameStatus.textContent="Checkmate — "+(winnerColor==="w"?"White":"Black")+" wins!";
+      gameTurn.textContent="MATCH OVER";
+      if(!onlineFinishNotified){onlineFinishNotified=true;window.dispatchEvent(new CustomEvent("illegal-chess-online-match-ended",{detail:{match_id:onlineMatch.id,winner_color:winnerColor,result:"checkmate"}}));}
+      return;
+    }
     const playerWon = !twoPlayerMode && chessGame.turn()==="b";
     gameStatus.textContent="Checkmate — "+(chessGame.turn()==="w"?"Black":"White")+" wins!";
     gameTurn.textContent="MATCH OVER";
@@ -151,9 +161,10 @@ function updateMatchStatus(){
   }else if(chessGame.in_stalemate()||chessGame.in_draw()){
     gameStatus.textContent="Draw game";
     gameTurn.textContent="MATCH OVER";
+    if(onlineMatch&&!onlineFinishNotified){onlineFinishNotified=true;window.dispatchEvent(new CustomEvent("illegal-chess-online-match-ended",{detail:{match_id:onlineMatch.id,winner_color:null,result:"draw"}}));}
   }else{
     gameStatus.textContent=(chessGame.turn()==="w"?"White":"Black")+" to move"+(chessGame.in_check()?" · Check":"");
-    gameTurn.textContent=botThinking?"BOSS IS THINKING…":(chessGame.turn()==="w"?"WHITE TO MOVE":"BLACK TO MOVE");
+    gameTurn.textContent=onlineMatch?(chessGame.turn()===onlineMatch.myColor?"YOUR TURN":"WAITING FOR OPPONENT"):botThinking?"BOSS IS THINKING…":(chessGame.turn()==="w"?"WHITE TO MOVE":"BLACK TO MOVE");
   }
 }
 function renderHistory(){
@@ -227,7 +238,13 @@ function showPromotion(from,to,moves){
   });
   promotionPanel.hidden=false;
 }
-function makeMove(from,to,promotion){
+function makeMove(from,to,promotion,fromOnline=false){
+  if(onlineMatch && !fromOnline){
+    if(onlineMovePending)return;
+    onlineMovePending=true;
+    window.dispatchEvent(new CustomEvent("illegal-chess-online-move-request",{detail:{match_id:onlineMatch.id,from,to,promotion}}));
+    return;
+  }
   if(isPathBlocked({from,to}))return;
   const result=chessGame.move({from,to,promotion:promotion||"q"});
   if(!result)return;
@@ -240,6 +257,7 @@ function makeMove(from,to,promotion){
 }
 function handleSquareClick(name){
   if(!chessGame||chessGame.game_over()||botThinking||pendingPromotion)return;
+  if(onlineMatch && chessGame.turn()!==onlineMatch.myColor){gameStatus.textContent="Waiting for "+onlineMatch.opponentName+" to move.";return;}
   const piece=chessGame.get(name);
   if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
   if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;renderBoard();return;}
@@ -431,17 +449,55 @@ function startMatch(){
   boardFlipped=false;
   botThinking=false;
   clearPromotion();
-  document.getElementById("game-title").textContent=selectedBoss?selectedBoss.name.toUpperCase()+" BATTLE":"CHESS MATCH";
+  document.getElementById("game-title").textContent=onlineMatch?"ONLINE CHESS MATCH":selectedBoss?selectedBoss.name.toUpperCase()+" BATTLE":"CHESS MATCH";
   const openingAbility=selectedBoss?(selectedBoss.name==="All Bosses Team Up"?"Combined Chaos":(bossAbilities[selectedBoss.name]?.name||"Standard Strategy")):"Standard Strategy";
-  document.getElementById("game-subtitle").textContent=twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss")+" · Ability: "+openingAbility;
+  document.getElementById("game-subtitle").textContent=onlineMatch?"You are "+(onlineMatch.myColor==="w"?"White":"Black")+" · Opponent: "+onlineMatch.opponentName:twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss")+" · Ability: "+openingAbility;
   const oldNotice=document.getElementById("boss-ability-notice");
   if(oldNotice) oldNotice.remove();
   teamAbilityTurn=0;
   document.getElementById("toggle-mode").textContent=twoPlayerMode?"VS BOSS":"2 PLAYERS";
+  document.getElementById("toggle-mode").disabled=!!onlineMatch;
+  document.getElementById("undo-move").disabled=!!onlineMatch;
+  document.getElementById("restart-game").disabled=!!onlineMatch;
+  document.getElementById("cheats-button").hidden=!!onlineMatch;
   renderBoard();
   loadMatchCheats();
   showScreen("game");
 }
+
+window.addEventListener("illegal-chess-online-start",event=>{
+  const match=event.detail||{};
+  if(!match.match_id||!["w","b"].includes(match.user_color))return;
+  onlineMatch={id:match.match_id,myColor:match.user_color,opponentName:match.opponent_name||"Opponent",status:match.status||"ready"};
+  onlineMovePending=false;onlineFinishNotified=false;selectedBoss=null;twoPlayerMode=true;
+  startMatch();
+  if(onlineMatch.myColor==="b"){boardFlipped=true;renderBoard();}
+});
+window.addEventListener("illegal-chess-online-sync",event=>{
+  const state=event.detail||{};
+  if(!onlineMatch||state.match_id!==onlineMatch.id||!Array.isArray(state.moves))return;
+  const next=new window.Chess();
+  for(const move of state.moves){
+    const applied=next.move({from:move.from_square,to:move.to_square,promotion:move.promotion||"q"});
+    if(!applied){gameStatus.textContent="Match sync error. Please refresh.";return;}
+  }
+  chessGame=next;onlineMatch.status=state.status;onlineMovePending=false;
+  if(state.status==="completed"&&!onlineFinishNotified)onlineFinishNotified=true;
+  renderBoard();
+  if(state.status==="completed"){
+    gameTurn.textContent="MATCH OVER";
+    if(state.result==="draw")gameStatus.textContent="Draw game";
+    else gameStatus.textContent=state.winner_user_id?"Checkmate — "+(state.winner_user_id===state.white_user_id?"White":"Black")+" wins!":"Match completed";
+  }
+});
+window.addEventListener("illegal-chess-online-move-error",event=>{
+  onlineMovePending=false;
+  if(event.detail?.message)gameStatus.textContent=event.detail.message;
+});
+window.addEventListener("illegal-chess-achievement-unlocked",event=>{
+  if(event.detail?.name==="PLAY THE DEV")gameStatus.textContent="🏆 ACHIEVEMENT UNLOCKED: PLAY THE DEV";
+});
+
 document.getElementById("undo-move").addEventListener("click",()=>{
   if(!chessGame||botThinking)return;
   chessGame.undo();
