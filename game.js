@@ -418,7 +418,7 @@ function scheduleBossMove(){
     let best=-Infinity;
     let candidates=[];
     for(const move of options){
-      chessGame.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+      chessGame.move({from:move.from,to:move.to,promotion:move.promotion||undefined});
       const score=-searchBot(ability.name==="Calculated Prediction"?4:3,-Infinity,Infinity);
       chessGame.undo();
       if(score>best){best=score;candidates=[move];}
