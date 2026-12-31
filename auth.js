@@ -123,10 +123,70 @@
     if (achievementDisplay) achievementDisplay.textContent = achievements.length ? achievements.join(" · ") : "No achievements yet";
     renderTitleOptions(titles, data.equipped_title || "");
     renderChessComLink(data);
+    const pendingChessComUsername = sessionStorage.getItem("chesscom_verified_username");
+    if (pendingChessComUsername) {
+      const { error: chessComSaveError } = await client.from("player_profiles")
+        .update({ chesscom_username: pendingChessComUsername, chesscom_linked_at: new Date().toISOString() })
+        .eq("user_id", user.id);
+      if (!chessComSaveError) {
+        sessionStorage.removeItem("chesscom_verified_username");
+        renderChessComLink({ ...data, chesscom_username: pendingChessComUsername });
+        message(profileMessage, "Verified Chess.com profile linked successfully.");
+      }
+    }
     message(profileMessage, "Profile synced successfully.");
   }
 
 
+
+  const chessComLoginButton = document.getElementById("chesscom-login");
+  const CHESSCOM_REDIRECT_URI = "https://illegalchess.pages.dev/chesscom-callback.html";
+
+  function base64Url(bytes) {
+    return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+      .replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  }
+
+  if (chessComLoginButton) {
+    chessComLoginButton.disabled = false;
+    chessComLoginButton.title = "Authorize a verified Chess.com profile link";
+    chessComLoginButton.textContent = "♟ CONTINUE WITH CHESS.COM";
+    chessComLoginButton.addEventListener("click", async () => {
+      setBusy(chessComLoginButton, true, "CONNECTING…", "♟ CONTINUE WITH CHESS.COM");
+      message(authMessage, "Preparing secure Chess.com authorization…");
+      try {
+        const configResponse = await fetch("/api/chesscom/config", { cache: "no-store" });
+        const config = await configResponse.json();
+        if (!configResponse.ok || !config.client_id) {
+          throw new Error(config.error || "Chess.com OAuth is not configured yet.");
+        }
+        const random = new Uint8Array(48);
+        crypto.getRandomValues(random);
+        const verifier = base64Url(random);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+        const challenge = base64Url(digest);
+        const stateBytes = new Uint8Array(24);
+        crypto.getRandomValues(stateBytes);
+        const state = base64Url(stateBytes);
+        sessionStorage.setItem("chesscom_code_verifier", verifier);
+        sessionStorage.setItem("chesscom_oauth_state", state);
+        const authorize = new URL("https://oauth.chess.com/authorize");
+        authorize.search = new URLSearchParams({
+          response_type: "code",
+          client_id: config.client_id,
+          redirect_uri: CHESSCOM_REDIRECT_URI,
+          scope: "openid",
+          state,
+          code_challenge: challenge,
+          code_challenge_method: "S256"
+        }).toString();
+        location.assign(authorize.toString());
+      } catch (error) {
+        message(authMessage, error.message || "Could not start Chess.com authorization.");
+        setBusy(chessComLoginButton, false, "CONNECTING…", "♟ CONTINUE WITH CHESS.COM");
+      }
+    });
+  }
 
   const chessComUsernameInput = document.getElementById("chesscom-username");
   const chessComLinkButton = document.getElementById("chesscom-link-button");
