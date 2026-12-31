@@ -22,7 +22,7 @@ async function pollState(){
  try{
   const state=await getState(activeMatchId);
   sync(state);
-  if(state.status==="completed"){
+  if(state.status==="finished"){
    await claimAchievement(state);
    if(state.result==="draw")document.getElementById("game-status").textContent="Draw game — match completed.";
   }
@@ -41,7 +41,7 @@ async function findAcceptedMatch(){
  for(const invitation of data){
   try{
    const state=await getState(invitation.match_id);
-   if(!["ready","active"].includes(state.status))continue;
+   if(state.status!=="ready")continue;
    activeMatchId=state.match_id;
    fire("illegal-chess-online-start",state);
    sync(state);
