@@ -79,11 +79,11 @@ Deno.serve(async (req: Request) => {
     let played;
     try { played = chess.move({ from, to, promotion }); } catch (_error) { played = null; }
     if (!played) return reply({ error: "That is not a legal chess move.", state }, 422);
-    let status = "active";
+    let status = "ready";
     let winner: string | null = null;
     let result: string | null = null;
     if (chess.isCheckmate()) {
-      status = "completed";
+      status = "finished";
       winner = userId;
       result = state.user_color === "w" ? "white_win" : "black_win";
     } else if (chess.isDraw()) {
