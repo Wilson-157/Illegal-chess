@@ -279,10 +279,6 @@ function makeMove(from,to,promotion,fromOnline=false){
     const evaluationDrop=beforeMoveScore-afterMoveScore;
     if(evaluationDrop>=350){
       gothamCommentary("Did you read the chess national rulebook?");
-    }else if(result.captured==="r"){
-      gothamCommentary("AND THEN HE SACRIFICES THE ROOOOK!!!");
-    }else if(result.captured){
-      gothamCommentary("That's a blunder or sacrifice?");
     }
   }
   if(result.color==="b")startCheatReloadsAfterOpponentMove();
@@ -464,8 +460,14 @@ function scheduleBossMove(){
     const ranked=candidates.length?candidates:options;
     const choice=chooseAbilityMove(ranked,ability);
     const bossMove=chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
-    if(bossMove&&bossMove.color==="b"&&bossMove.captured==="q"){
-      gothamCommentary("Holy free piece.");
+    if(bossMove&&bossMove.color==="b"&&bossMove.captured){
+      if(bossMove.captured==="q"){
+        gothamCommentary("Holy free piece.");
+      }else if(bossMove.captured==="r"){
+        gothamCommentary("AND THEN HE SACRIFICES THE ROOOOK!!!");
+      }else{
+        gothamCommentary("That's a blunder or sacrifice?");
+      }
     }
     if(bossMove&&obstacleAt(choice.to)==="spike"&&bossMove.piece!=="k")chessGame.remove(choice.to);
     showBossAbility(ability);
