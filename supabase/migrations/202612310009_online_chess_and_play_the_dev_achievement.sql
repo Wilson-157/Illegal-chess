@@ -9,14 +9,14 @@ begin
 select * into v_match from public.matchmaking_matches where id=p_match_id for update;
 if not found then raise exception 'Match not found.';end if;
 if p_user_id not in(v_match.white_user_id,v_match.black_user_id) then raise exception 'You are not a participant in this match.';end if;
-if v_match.status not in('ready','active') then raise exception 'This match has already ended.';end if;
+if v_match.status<>'ready' then raise exception 'This match has already ended.';end if;
 select count(*) into v_count from public.online_chess_moves where match_id=p_match_id;
 if p_ply<>v_count+1 then raise exception 'The board is out of date. Sync and try again.';end if;
 v_expected_user:=case when mod(v_count,2)=0 then v_match.white_user_id else v_match.black_user_id end;
 if p_user_id<>v_expected_user then raise exception 'It is not your turn.';end if;
-if p_status not in('active','completed') then raise exception 'Invalid match status.';end if;
+if p_status not in('ready','finished') then raise exception 'Invalid match status.';end if;
 insert into public.online_chess_moves(match_id,ply,user_id,from_square,to_square,promotion,san,fen) values(p_match_id,p_ply,p_user_id,p_from,p_to,p_promotion,p_san,p_fen);
-update public.matchmaking_matches set status=p_status,winner_user_id=case when p_status='finished' then p_winner_user_id else null end,result=case when p_status='finished' then p_result else null end,final_fen=case when p_status='completed' then p_fen else null end,finished_at=case when p_status='completed' then now() else null end where id=p_match_id;
+update public.matchmaking_matches set status=p_status,winner_user_id=case when p_status='finished' then p_winner_user_id else null end,result=case when p_status='finished' then p_result else null end,final_fen=case when p_status='finished' then p_fen else null end,finished_at=case when p_status='finished' then now() else null end where id=p_match_id;
 return jsonb_build_object('ok',true,'ply',p_ply,'status',p_status);
 end;$$;
 revoke all on function public.commit_online_chess_move(uuid,uuid,integer,text,text,text,text,text,text,uuid,text) from public,anon,authenticated;
