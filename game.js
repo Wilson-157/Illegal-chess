@@ -324,7 +324,7 @@ function searchBot(depth,alpha,beta){
   if(!moves.length)return evaluatePosition()*(chessGame.turn()==="b"?-1:1);
   let best=-Infinity;
   for(const move of moves){
-    chessGame.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+    chessGame.move({from:move.from,to:move.to,promotion:move.promotion||undefined});
     const score=-searchBot(depth-1,-beta,-alpha);
     chessGame.undo();
     if(score>best)best=score;
@@ -450,6 +450,8 @@ function startMatch(){
   botThinking=false;
   clearPromotion();
   document.getElementById("game-title").textContent=onlineMatch?"ONLINE CHESS MATCH":selectedBoss?selectedBoss.name.toUpperCase()+" BATTLE":"CHESS MATCH";
+  const gameEyebrow=document.querySelector(".game-heading .eyebrow");
+  if(gameEyebrow)gameEyebrow.textContent=onlineMatch?"LIVE ONLINE MATCH":"BOSS BATTLE";
   const openingAbility=selectedBoss?(selectedBoss.name==="All Bosses Team Up"?"Combined Chaos":(bossAbilities[selectedBoss.name]?.name||"Standard Strategy")):"Standard Strategy";
   document.getElementById("game-subtitle").textContent=onlineMatch?"You are "+(onlineMatch.myColor==="w"?"White":"Black")+" · Opponent: "+onlineMatch.opponentName:twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss")+" · Ability: "+openingAbility;
   const oldNotice=document.getElementById("boss-ability-notice");
