@@ -483,7 +483,7 @@ window.addEventListener("illegal-chess-online-sync",event=>{
     const applied=next.move({from:move.from_square,to:move.to_square,promotion:move.promotion||undefined});
     if(!applied){gameStatus.textContent="Match sync error. Please refresh.";return;}
   }
-  chessGame=next;onlineMatch.status=state.status;onlineMovePending=false;
+  chessGame=next;onlineMatch.status=state.status;onlineMovePending=false;selectedSquare=null;clearPromotion();
   if(state.status==="finished"&&!onlineFinishNotified)onlineFinishNotified=true;
   renderBoard();
   if(state.status==="finished"){
