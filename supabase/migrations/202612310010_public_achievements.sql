@@ -1,0 +1,5 @@
+drop function if exists public.list_public_profiles();
+create function public.list_public_profiles() returns table(player_id text,display_name text,boss_level integer,avatar_url text,is_developer boolean,is_verified boolean,coins bigint,unlocked_titles text[],equipped_title text,unlocked_achievements text[]) language sql stable security definer set search_path='' as $$
+select p.player_id::text,coalesce(nullif(trim(p.display_name),''),'Player')::text,coalesce(p.boss_level,1)::integer,p.avatar_url::text,p.is_developer,p.is_verified,case when p.is_developer is true then 0::bigint else coalesce(p.coins,0)::bigint end,coalesce(p.unlocked_titles,'{}'::text[]),p.equipped_title::text,coalesce(p.unlocked_achievements,'{}'::text[]) from public.player_profiles p order by p.is_developer desc,p.is_verified desc,coalesce(p.boss_level,1) desc,p.created_at asc limit 100;
+$$;
+grant execute on function public.list_public_profiles() to anon,authenticated;
