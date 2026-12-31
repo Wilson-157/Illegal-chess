@@ -516,6 +516,7 @@ document.getElementById("clear-selection").addEventListener("click",()=>{selecte
 document.getElementById("exit-game").addEventListener("click",()=>showScreen("levels"));
 playSelected.addEventListener("click",()=>{
   if(!selectedBoss)return;
+  onlineMatch=null;onlineMovePending=false;onlineFinishNotified=false;
   twoPlayerMode=false;
   startMatch();
 });
