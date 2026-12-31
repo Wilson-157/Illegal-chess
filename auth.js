@@ -456,6 +456,16 @@
   );
   loadPublicProfiles();
 
+  window.addEventListener("illegal-chess-achievement-unlocked", async event => {
+    if (event.detail?.name !== "PLAY THE DEV" || !currentUser) return;
+    const { data } = await client.from("player_profiles")
+      .select("unlocked_achievements").eq("user_id", currentUser.id).single();
+    const achievements = Array.isArray(data?.unlocked_achievements) ? data.unlocked_achievements : [];
+    const display = document.getElementById("account-unlocked-achievements");
+    if (display) display.textContent = achievements.length ? achievements.join(" · ") : "No achievements yet";
+    loadPublicProfiles();
+  });
+
   function validatePassword(password) {
     return password.length >= 8 &&
       /[a-z]/.test(password) &&
