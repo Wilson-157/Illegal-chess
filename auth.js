@@ -89,7 +89,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,equipped_title,avatar_url,is_developer,is_verified")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,unlocked_achievements,equipped_title,avatar_url,is_developer,is_verified")
       .eq("user_id", user.id)
       .single();
 
@@ -112,6 +112,9 @@
     document.getElementById("account-unlocked-cheats").textContent = cheats.length ? cheats.join(" · ") : "None yet";
     const titles = Array.isArray(data.unlocked_titles) ? data.unlocked_titles : [];
     document.getElementById("account-unlocked-titles").textContent = titles.length ? titles.join(" · ") : "No titles yet";
+    const achievements = Array.isArray(data.unlocked_achievements) ? data.unlocked_achievements : [];
+    const achievementDisplay = document.getElementById("account-unlocked-achievements");
+    if (achievementDisplay) achievementDisplay.textContent = achievements.length ? achievements.join(" · ") : "No achievements yet";
     renderTitleOptions(titles, data.equipped_title || "");
     message(profileMessage, "Profile synced successfully.");
   }
@@ -295,6 +298,9 @@
       profile.is_developer === true ? "∞" : Number(profile.coins || 0).toLocaleString();
     const publicTitles = Array.isArray(profile.unlocked_titles) ? profile.unlocked_titles : [];
     document.getElementById("public-profile-titles").textContent = publicTitles.length ? publicTitles.join(" · ") : "No titles unlocked yet";
+    const publicAchievements = Array.isArray(profile.unlocked_achievements) ? profile.unlocked_achievements : [];
+    const publicAchievementDisplay = document.getElementById("public-profile-achievements");
+    if (publicAchievementDisplay) publicAchievementDisplay.textContent = publicAchievements.length ? publicAchievements.join(" · ") : "No achievements unlocked yet";
     document.getElementById("public-profile-equipped").textContent = profile.equipped_title || "NONE";
     const avatar = document.getElementById("public-profile-avatar");
     const oldImage = avatar.querySelector("img");
@@ -403,7 +409,11 @@
       const equippedLine = document.createElement("p");
       equippedLine.className = "profile-player-equipped";
       equippedLine.textContent = "★ " + (profile.equipped_title || "NO TITLE EQUIPPED");
-      details.append(nameRow, id, stats, equippedLine, titleLine);
+      const achievementsLine = document.createElement("p");
+      achievementsLine.className = "profile-player-titles";
+      const achievements = Array.isArray(profile.unlocked_achievements) ? profile.unlocked_achievements : [];
+      achievementsLine.textContent = achievements.length ? "🏅 " + achievements.join(" · ") : "No achievements unlocked yet";
+      details.append(nameRow, id, stats, equippedLine, titleLine, achievementsLine);
       const viewButton = document.createElement("button");
       viewButton.type = "button";
       viewButton.className = "button secondary profile-view-button";
