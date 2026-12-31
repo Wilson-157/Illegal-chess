@@ -16,7 +16,7 @@ v_expected_user:=case when mod(v_count,2)=0 then v_match.white_user_id else v_ma
 if p_user_id<>v_expected_user then raise exception 'It is not your turn.';end if;
 if p_status not in('active','completed') then raise exception 'Invalid match status.';end if;
 insert into public.online_chess_moves(match_id,ply,user_id,from_square,to_square,promotion,san,fen) values(p_match_id,p_ply,p_user_id,p_from,p_to,p_promotion,p_san,p_fen);
-update public.matchmaking_matches set status=p_status,winner_user_id=case when p_status='completed' then p_winner_user_id else null end,result=case when p_status='completed' then p_result else null end,final_fen=case when p_status='completed' then p_fen else null end,finished_at=case when p_status='completed' then now() else null end where id=p_match_id;
+update public.matchmaking_matches set status=p_status,winner_user_id=case when p_status='finished' then p_winner_user_id else null end,result=case when p_status='finished' then p_result else null end,final_fen=case when p_status='completed' then p_fen else null end,finished_at=case when p_status='completed' then now() else null end where id=p_match_id;
 return jsonb_build_object('ok',true,'ply',p_ply,'status',p_status);
 end;$$;
 revoke all on function public.commit_online_chess_move(uuid,uuid,integer,text,text,text,text,text,text,uuid,text) from public,anon,authenticated;
