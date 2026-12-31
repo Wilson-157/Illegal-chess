@@ -68,7 +68,7 @@ Deno.serve(async (req: Request) => {
     if (body.action === "state") return reply(await readState(matchId, userId));
     if (body.action !== "move") return reply({ error: "Unknown action." }, 400);
     const state = await readState(matchId, userId);
-    if (!["ready", "active"].includes(state.status)) return reply({ error: "This match has ended.", state }, 409);
+    if (state.status !== "ready") return reply({ error: "This match has ended.", state }, 409);
     const chess = new Chess(state.fen);
     if (chess.turn() !== state.user_color) return reply({ error: "It is not your turn.", state }, 409);
     const from = String(body.from || "");
@@ -87,7 +87,7 @@ Deno.serve(async (req: Request) => {
       winner = userId;
       result = state.user_color === "w" ? "white_win" : "black_win";
     } else if (chess.isDraw()) {
-      status = "completed";
+      status = "finished";
       result = "draw";
     }
     const { error: commitError } = await admin.rpc("commit_online_chess_move", {
