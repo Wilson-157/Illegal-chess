@@ -27,7 +27,8 @@
   const summaryAvatarImage = document.getElementById("account-summary-avatar-image");
   const summaryAvatarFallback = document.getElementById("account-summary-avatar-fallback");
   let authMode = "signup";
-  let savedDisplayName = "Player";\n  let developerNameLocked = false;
+  let savedDisplayName = "Player";
+  let developerNameLocked = false;
   const signOutButton = document.getElementById("google-signout");
   const saveNameButton = document.getElementById("save-display-name");
   const nameInput = document.getElementById("account-display-name");
@@ -98,6 +99,11 @@
       return;
     }
 
+    developerNameLocked = data.is_developer === true;
+    nameInput.disabled = developerNameLocked;
+    nameInput.title = developerNameLocked ? "Verified Developer username is locked" : "";
+    saveNameButton.disabled = developerNameLocked;
+    saveNameButton.hidden = developerNameLocked;
     nameInput.value = data.display_name || "Player";
     savedDisplayName = nameInput.value;
     if (summaryName) summaryName.textContent = savedDisplayName;
@@ -555,6 +561,7 @@
 
   saveNameButton.addEventListener("click", async () => {
     if (!currentUser) return;
+    if (developerNameLocked) { message(profileMessage, "Your verified Developer username is locked."); return; }
     const displayName = nameInput.value.trim();
     if (displayName.length < 1 || displayName.length > 24) {
       message(profileMessage, "Display name must be between 1 and 24 characters.");
