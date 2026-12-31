@@ -482,9 +482,9 @@ window.addEventListener("illegal-chess-online-sync",event=>{
     if(!applied){gameStatus.textContent="Match sync error. Please refresh.";return;}
   }
   chessGame=next;onlineMatch.status=state.status;onlineMovePending=false;
-  if(state.status==="completed"&&!onlineFinishNotified)onlineFinishNotified=true;
+  if(state.status==="finished"&&!onlineFinishNotified)onlineFinishNotified=true;
   renderBoard();
-  if(state.status==="completed"){
+  if(state.status==="finished"){
     gameTurn.textContent="MATCH OVER";
     if(state.result==="draw")gameStatus.textContent="Draw game";
     else gameStatus.textContent=state.winner_user_id?"Checkmate — "+(state.winner_user_id===state.white_user_id?"White":"Black")+" wins!":"Match completed";
