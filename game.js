@@ -264,6 +264,7 @@ function showPromotion(from,to,moves){
   promotionPanel.hidden=false;
 }
 function makeMove(from,to,promotion,fromOnline=false){
+  if(!fromOnline&&window.illegalChessShield&&chessGame.get(to)?.color==="w"){window.illegalChessShield=false;gameStatus.textContent="🛡️ Shield blocked the capture!";return;}
   if(onlineMatch && !fromOnline){
     if(onlineMovePending)return;
     onlineMovePending=true;
@@ -282,6 +283,7 @@ function makeMove(from,to,promotion,fromOnline=false){
     }
   }
   if(result.color==="b")startCheatReloadsAfterOpponentMove();
+  if(result.color==="b"&&window.illegalChessImmortal&&result.captured){chessGame.put({type:result.captured,color:"w"},from);window.illegalChessImmortal=false;gameStatus.textContent="♾️ Immortal restored your captured piece.";}
   if(obstacleAt(to)==="spike"&&result.piece!=="k"){chessGame.remove(to);gameStatus.textContent="▲ SPIKE! "+result.piece.toUpperCase()+" removed."; }
   selectedSquare=null;
   clearPromotion();
@@ -293,20 +295,24 @@ function handleSquareClick(name){
   if(onlineMatch && chessGame.turn()!==onlineMatch.myColor){gameStatus.textContent="Waiting for "+onlineMatch.opponentName+" to move.";return;}
   const piece=chessGame.get(name);
   if(laserQueenMode&&obstacleAt(name)){const removed=obstacleAt(name);delete geoObstacles[name];laserQueenMode=false;gameStatus.textContent="Laser Queen removed the "+removed+"!";renderBoard();return;}
-  if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;renderBoard();return;}
-  if(activeMatchCheat==="Sniper"&&piece&&piece.color==="b"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;cheatReloadPending.Sniper=true;selectedSquare=null;gameStatus.textContent="🎯 SNIPER! Opponent piece removed. Reload starts after the opponent moves.";renderBoard();return;}
-  if(activeMatchCheat==="Grenade"){
-    let removed=0;
-    const centerRow=8-Number(name[1]),centerCol=files.indexOf(name[0]);
-    for(let row=Math.max(0,centerRow-1);row<=Math.min(7,centerRow+1);row++){
-      for(let col=Math.max(0,centerCol-1);col<=Math.min(7,centerCol+1);col++){
-        const target=squareName(row,col),targetPiece=chessGame.get(target);
-        if(targetPiece&&targetPiece.type!=="k"){chessGame.remove(target);removed++;}
-      }
+  if(activeMatchCheat==="Self-Capture"&&piece&&piece.color==="w"&&piece.type!=="k"){chessGame.remove(name);activeMatchCheat=null;selectedSquare=null;gameStatus.textContent="Self-Capture used.";renderBoard();return;}
+  if((activeMatchCheat==="Sniper"||activeMatchCheat==="Lightning Strike")&&piece&&piece.color==="b"&&piece.type!=="k"){const used=activeMatchCheat;chessGame.remove(name);activeMatchCheat=null;if(used==="Sniper")cheatReloadPending.Sniper=true;selectedSquare=null;gameStatus.textContent="🎯 "+used.toUpperCase()+"! Opponent piece removed.";renderBoard();return;}
+  if(["Grenade","Black Hole","Meteor Shower"].includes(activeMatchCheat)){
+    let removed=0;const used=activeMatchCheat,radius=used==="Grenade"?1:used==="Black Hole"?0:2,cr=8-Number(name[1]),cc=files.indexOf(name[0]);
+    for(let row=Math.max(0,cr-radius);row<=Math.min(7,cr+radius);row++)for(let col=Math.max(0,cc-radius);col<=Math.min(7,cc+radius);col++){const sq=squareName(row,col),p=chessGame.get(sq);if(p&&p.type!=="k"&&(used!=="Meteor Shower"||Math.random()<.55)){chessGame.remove(sq);removed++;}}
+    activeMatchCheat=null;selectedSquare=null;if(used==="Grenade")cheatReloadPending.Grenade=true;gameStatus.textContent="💥 "+used+" removed "+removed+" piece(s). Kings are protected.";renderBoard();return;
+  }
+  if(["Piece Swap","Random Teleport","Tornado Spin","Ghost Mode","Clone Army","Rook Rocket","Bishop Portal","Queen Factory","Kingzilla"].includes(activeMatchCheat)){
+    if(activeMatchCheat==="Queen Factory"&&!piece){chessGame.put({type:"q",color:"w"},name);activeMatchCheat=null;gameStatus.textContent="👑 Queen Factory created a queen.";renderBoard();return;}
+    if(!selectedSquare){if(piece&&piece.color==="w"){selectedSquare=name;gameStatus.textContent="Choose a destination square.";renderBoard();return;}}
+    else{const from=selectedSquare,to=name,src=chessGame.get(from),dst=chessGame.get(to),used=activeMatchCheat;
+      if(used==="Piece Swap"&&src&&dst&&src.type!=="k"&&dst.type!=="k"){chessGame.remove(from);chessGame.remove(to);chessGame.put(src,to);chessGame.put(dst,from);}
+      else if(used==="Clone Army"&&src&&!dst){chessGame.put({type:src.type,color:"w"},to);}
+      else if(used==="Kingzilla"&&src?.type==="k"&&!dst){chessGame.remove(from);chessGame.put(src,to);}
+      else if(src&&!dst&&((used!=="Rook Rocket"||src.type==="r")&&(used!=="Bishop Portal"||src.type==="b"))){chessGame.remove(from);chessGame.put(src,to);}
+      else{gameStatus.textContent="Invalid target for "+used+".";return;}
+      activeMatchCheat=null;selectedSquare=null;gameStatus.textContent="✦ "+used+" activated!";renderBoard();return;
     }
-    activeMatchCheat=null;cheatReloadPending.Grenade=true;selectedSquare=null;
-    gameStatus.textContent="💥 GRENADE! "+removed+" non-king piece(s) removed in the 3×3 area. Kings are protected. Reload starts after the opponent moves.";
-    renderBoard();return;
   }
   if(selectedSquare){
     const moves=availableMoves(selectedSquare).filter(m=>m.to===name);
@@ -316,6 +322,7 @@ function handleSquareClick(name){
       return;
     }
   }
+  if(window.illegalChessReverse){if(piece&&piece.color==="b")selectedSquare=name;else if(piece&&piece.color==="w")selectedSquare=null;renderBoard();return;}
   if(piece&&piece.color===chessGame.turn()){
     selectedSquare=name;
   }else{
@@ -459,7 +466,8 @@ function scheduleBossMove(){
     }
     const ranked=candidates.length?candidates:options;
     const choice=chooseAbilityMove(ranked,ability);
-    const bossMove=chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    const bossMove=window.illegalChessFreeze?null:chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    if(window.illegalChessFreeze){window.illegalChessFreeze=false;gameStatus.textContent="⏸️ Freeze Time! The boss skipped its turn.";}
     if(bossMove&&bossMove.color==="b"&&bossMove.captured){
       if(bossMove.captured==="q"){
         gothamCommentary("Holy free piece.");
@@ -592,15 +600,25 @@ function startCheatReloadsAfterOpponentMove(){
 }
 function activateMatchCheat(name){
  if(!chessGame||chessGame.game_over()){cheatStatus.textContent="No active match.";return;}
- if((name==="Sniper"||name==="Grenade")&&(cheatReloadPending[name]||cheatReloadUntil[name]>Date.now())){cheatStatus.textContent=name+" is reloading. Wait for the 5-second reload to finish.";renderMatchCheats();return;}
+ if((name==="Sniper"||name==="Grenade")&&(cheatReloadPending[name]||cheatReloadUntil[name]>Date.now())){cheatStatus.textContent=name+" is reloading.";renderMatchCheats();return;}
  activeMatchCheat=name;
- if(name==="Laser Queen"){laserQueenMode=true;cheatStatus.textContent="LASER QUEEN READY — click a Geo block or spike to remove it.";cheatDialog.close();return;}
- if(name==="Board Flip"){boardFlipped=!boardFlipped;renderBoard();}
- else if(name==="Undo Everything"){if(chessGame.history().length){chessGame.undo();if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();}selectedSquare=null;clearPromotion();renderBoard();}
- else if(name==="Self-Capture"){cheatStatus.textContent="Click one of your non-king pieces to remove it.";cheatDialog.close();return;}
- else if(name==="Sniper"){cheatStatus.textContent="SNIPER READY — click one opposing non-king piece to remove it. "+(matchCheatDeveloper?"Unlimited uses.":"");cheatDialog.close();return;}
- else if(name==="Grenade"){cheatStatus.textContent="💥 GRENADE READY — click a square to affect the surrounding 3×3 area. Kings are protected. "+(matchCheatDeveloper?"Unlimited uses.":"");cheatDialog.close();return;}
- else {cheatStatus.textContent=name+" is unlocked, but its match effect is not implemented yet.";return;}
+ if(name==="Laser Queen"){laserQueenMode=true;cheatStatus.textContent="LASER QUEEN READY — click a Geo block or spike.";cheatDialog.close();return;}
+ if(name==="Board Flip"){boardFlipped=!boardFlipped;renderBoard();activeMatchCheat=null;}
+ else if(name==="Undo Everything"||name==="Time Loop"){if(chessGame.history().length){chessGame.undo();if(!twoPlayerMode&&chessGame.turn()==="b"&&chessGame.history().length)chessGame.undo();}selectedSquare=null;clearPromotion();renderBoard();activeMatchCheat=null;}
+ else if(name==="Shield"){window.illegalChessShield=true;cheatStatus.textContent="SHIELD ACTIVE — blocks the next capture of your piece.";activeMatchCheat=null;}
+ else if(name==="Freeze Time"){window.illegalChessFreeze=true;cheatStatus.textContent="FREEZE TIME ACTIVE — the boss skips its next turn.";activeMatchCheat=null;}
+ else if(name==="Reverse Controls"){window.illegalChessReverse=!window.illegalChessReverse;cheatStatus.textContent="REVERSE CONTROLS "+(window.illegalChessReverse?"ON":"OFF");activeMatchCheat=null;}
+ else if(name==="Immortal"){window.illegalChessImmortal=true;cheatStatus.textContent="IMMORTAL ACTIVE — restores your next captured piece.";activeMatchCheat=null;}
+ else if(name==="Army of Queens"){for(let r=0;r<8;r++)for(let col=0;col<8;col++){const sq=squareName(r,col),p=chessGame.get(sq);if(p&&p.color==="w"&&p.type==="p"){chessGame.remove(sq);chessGame.put({type:"q",color:"w"},sq);}}renderBoard();activeMatchCheat=null;}
+ else if(["Earthquake","Gravity Glitch","Dimension Rift","Reality Corruption","Reality Break","CHAOS DIMENSION","Mirror World","Tornado Spin"].includes(name)){
+   const pieces=[];for(let r=0;r<8;r++)for(let col=0;col<8;col++){const sq=squareName(r,col),p=chessGame.get(sq);if(p&&p.type!=="k")pieces.push({sq,p});}
+   if(name==="Mirror World"){for(const x of pieces){const dest=files[7-files.indexOf(x.sq[0])]+x.sq[1];if(x.sq<dest){const a=chessGame.get(x.sq),b=chessGame.get(dest);chessGame.remove(x.sq);if(b)chessGame.remove(dest);chessGame.put(a,dest);if(b)chessGame.put(b,x.sq);}}}
+   else if(name==="Reality Break"){pieces.filter(x=>Math.random()<.35).forEach(x=>chessGame.remove(x.sq));}
+   else{pieces.filter(x=>Math.random()<.2).forEach(x=>{if(chessGame.get(x.sq)){const p=chessGame.remove(x.sq),to=squareName(Math.floor(Math.random()*8),Math.floor(Math.random()*8));if(!chessGame.get(to))chessGame.put(p,to);else chessGame.put(p,x.sq);}});}
+   gameStatus.textContent="✦ "+name+" changed the board!";renderBoard();activeMatchCheat=null;
+ }
+ else if(["Self-Capture","Sniper","Grenade","Lightning Strike","Black Hole","Meteor Shower","Piece Swap","Random Teleport","Ghost Mode","Clone Army","Rook Rocket","Bishop Portal","Queen Factory","Kingzilla"].includes(name)){cheatStatus.textContent=name.toUpperCase()+" READY — choose a square or piece on the board.";cheatDialog.close();return;}
+ else{cheatStatus.textContent=name+" effect is not available yet.";activeMatchCheat=null;return;}
  cheatDialog.close();
 }
 document.getElementById("cheats-button").addEventListener("click",async()=>{await loadMatchCheats();cheatDialog.showModal();});
