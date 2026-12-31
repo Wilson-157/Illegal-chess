@@ -17,6 +17,12 @@ async function claimAchievement(state){
  const {data,error}=await db.rpc("award_play_the_dev",{p_match_id:state.match_id});
  if(!error&&data===true)fire("illegal-chess-achievement-unlocked",{name:"PLAY THE DEV"});
 }
+function clearFinishedMatch(){
+ if(stateTimer)clearInterval(stateTimer);
+ stateTimer=null;
+ activeMatchId=null;
+ moveBusy=false;
+}
 async function pollState(){
  if(!user||!activeMatchId)return;
  try{
@@ -25,6 +31,7 @@ async function pollState(){
   if(state.status==="finished"){
    await claimAchievement(state);
    if(state.result==="draw")document.getElementById("game-status").textContent="Draw game — match completed.";
+   clearFinishedMatch();
   }
  }catch(error){
   console.warn("Online match sync:",error);
@@ -61,7 +68,7 @@ async function submitMove(detail){
   if(error)throw new Error(error.message||"Move could not be sent.");
   if(data?.error)throw new Error(data.error);
   sync(data);
-  if(data.status==="finished")await claimAchievement(data);
+  if(data.status==="finished"){await claimAchievement(data);clearFinishedMatch();}
  }catch(error){
   fire("illegal-chess-online-move-error",{message:error.message||"Move rejected. Syncing board…"});
   await pollState();
