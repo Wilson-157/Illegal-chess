@@ -25,7 +25,7 @@ create or replace function public.award_play_the_dev(p_match_id uuid) returns bo
 declare v_user uuid:=auth.uid();v_opponent uuid;v_dev boolean;
 begin
 if v_user is null then raise exception 'Sign in required.';end if;
-select case when white_user_id=v_user then black_user_id else white_user_id end into v_opponent from public.matchmaking_matches where id=p_match_id and status='completed' and v_user in(white_user_id,black_user_id);
+select case when white_user_id=v_user then black_user_id else white_user_id end into v_opponent from public.matchmaking_matches where id=p_match_id and status='finished' and v_user in(white_user_id,black_user_id);
 if v_opponent is null then return false;end if;
 select is_developer into v_dev from public.player_profiles where user_id=v_opponent;
 if coalesce(v_dev,false) is not true then return false;end if;
