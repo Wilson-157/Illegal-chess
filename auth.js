@@ -90,7 +90,7 @@
 
     const { data, error } = await client
       .from("player_profiles")
-      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,unlocked_achievements,equipped_title,avatar_url,is_developer,is_verified")
+      .select("player_id,display_name,coins,boss_level,unlocked_cheats,unlocked_titles,unlocked_achievements,equipped_title,avatar_url,is_developer,is_verified,chesscom_username,chesscom_blitz_rating,chesscom_rapid_rating,chesscom_bullet_rating")
       .eq("user_id", user.id)
       .single();
 
@@ -122,9 +122,83 @@
     const achievementDisplay = document.getElementById("account-unlocked-achievements");
     if (achievementDisplay) achievementDisplay.textContent = achievements.length ? achievements.join(" · ") : "No achievements yet";
     renderTitleOptions(titles, data.equipped_title || "");
+    renderChessComLink(data);
     message(profileMessage, "Profile synced successfully.");
   }
 
+
+
+  const chessComUsernameInput = document.getElementById("chesscom-username");
+  const chessComLinkButton = document.getElementById("chesscom-link-button");
+  const chessComLinkStatus = document.getElementById("chesscom-link-status");
+  const chessComRatingDisplay = document.getElementById("chesscom-rating-display");
+
+  function renderChessComLink(profile) {
+    if (!chessComUsernameInput) return;
+    chessComUsernameInput.value = profile.chesscom_username || "";
+    if (!profile.chesscom_username) {
+      if (chessComRatingDisplay) chessComRatingDisplay.hidden = true;
+      message(chessComLinkStatus, "Connect your public Chess.com profile to show your ratings. This does not sign you in to Chess.com.");
+      return;
+    }
+    if (chessComRatingDisplay) {
+      chessComRatingDisplay.hidden = false;
+      chessComRatingDisplay.replaceChildren();
+      [["Blitz", profile.chesscom_blitz_rating], ["Rapid", profile.chesscom_rapid_rating], ["Bullet", profile.chesscom_bullet_rating]].forEach(([label, rating]) => {
+        const item = document.createElement("div");
+        const caption = document.createElement("span");
+        caption.textContent = "CHESS.COM " + label.toUpperCase();
+        const value = document.createElement("strong");
+        value.textContent = Number.isInteger(rating) ? String(rating) : "—";
+        item.append(caption, value);
+        chessComRatingDisplay.appendChild(item);
+      });
+    }
+    message(chessComLinkStatus, "Connected public profile: " + profile.chesscom_username + ". Ratings are separate from Illegal ELO.");
+  }
+
+  if (chessComLinkButton) chessComLinkButton.addEventListener("click", async () => {
+    if (!currentUser) {
+      message(chessComLinkStatus, "Sign in to ILLEGAL CHESS first.");
+      return;
+    }
+    const username = (chessComUsernameInput?.value || "").trim().toLowerCase();
+    if (!/^[a-z0-9_-]{2,30}$/.test(username)) {
+      message(chessComLinkStatus, "Enter a valid Chess.com username (2–30 letters, numbers, _ or -).");
+      return;
+    }
+    setBusy(chessComLinkButton, true, "CHECKING…", "CONNECT");
+    message(chessComLinkStatus, "Checking the public Chess.com profile…");
+    try {
+      const profileResponse = await fetch("https://api.chess.com/pub/player/" + encodeURIComponent(username), {
+        headers: { "Accept": "application/json" }
+      });
+      if (profileResponse.status === 404) throw new Error("Chess.com username not found.");
+      if (!profileResponse.ok) throw new Error("Chess.com profile lookup failed (" + profileResponse.status + ").");
+      const publicProfile = await profileResponse.json();
+      if (!publicProfile.username) throw new Error("Chess.com did not return a valid public profile.");
+      const statsResponse = await fetch("https://api.chess.com/pub/player/" + encodeURIComponent(username) + "/stats", {
+        headers: { "Accept": "application/json" }
+      });
+      if (!statsResponse.ok) throw new Error("Could not retrieve Chess.com ratings. Please try again.");
+      const stats = await statsResponse.json();
+      const rating = key => Number.isInteger(stats?.[key]?.last?.rating) ? stats[key].last.rating : null;
+      const values = {
+        chesscom_username: publicProfile.username,
+        chesscom_blitz_rating: rating("chess_blitz"),
+        chesscom_rapid_rating: rating("chess_rapid"),
+        chesscom_bullet_rating: rating("chess_bullet"),
+        chesscom_linked_at: new Date().toISOString()
+      };
+      const { error } = await client.from("player_profiles").update(values).eq("user_id", currentUser.id);
+      if (error) throw error;
+      renderChessComLink(values);
+    } catch (error) {
+      message(chessComLinkStatus, error.message || "Could not connect Chess.com profile.");
+    } finally {
+      setBusy(chessComLinkButton, false, "CHECKING…", "CONNECT");
+    }
+  });
 
   function renderTitleOptions(titles, equippedTitle) {
     const select = document.getElementById("title-select");
