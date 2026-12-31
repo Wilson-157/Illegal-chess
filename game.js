@@ -55,6 +55,31 @@ const selectedQuote=document.getElementById("selected-boss-quote");
 const selectedReward=document.getElementById("selected-boss-reward");
 const playSelected=document.getElementById("selected-boss-play");
 let selectedBoss=null;
+let gothamCommentTimer=null;
+function gothamCommentary(message){
+  if(!selectedBoss||selectedBoss.name!=="GothamChess"||twoPlayerMode||onlineMatch)return;
+  let panel=document.getElementById("gotham-commentary");
+  if(!panel){
+    const layout=document.querySelector(".game-layout");
+    if(!layout)return;
+    if(!document.getElementById("gotham-commentary-style")){
+      const style=document.createElement("style");
+      style.id="gotham-commentary-style";
+      style.textContent=".game-layout{position:relative}#gotham-commentary{position:absolute;z-index:30;top:12px;left:12px;display:flex;align-items:flex-start;gap:10px;max-width:min(390px,calc(100% - 24px));padding:10px 13px;border:1px solid rgba(255,85,85,.65);border-radius:13px;background:rgba(13,12,18,.96);box-shadow:0 8px 28px rgba(0,0,0,.42);color:#fff;pointer-events:none;animation:gothamCommentIn .2s ease-out}#gotham-commentary img{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:9px;border:2px solid #b52e38}#gotham-commentary .gotham-comment-name{display:block;margin-bottom:4px;color:#ff737b;font:800 10px Orbitron,sans-serif;letter-spacing:.8px}#gotham-commentary .gotham-comment-line{font-size:clamp(12px,2vw,15px);font-weight:800;line-height:1.35}@keyframes gothamCommentIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){#gotham-commentary{top:6px;left:6px;max-width:calc(100% - 12px);padding:7px 9px;gap:7px}#gotham-commentary img{width:38px;height:38px;flex-basis:38px}}";
+      document.head.appendChild(style);
+    }
+    panel=document.createElement("div");
+    panel.id="gotham-commentary";
+    panel.setAttribute("role","status");
+    panel.innerHTML='<img alt="GothamChess" src="'+(selectedBoss.sprite||"")+'"><div><span class="gotham-comment-name">GOTHAMCHESS · LIVE COMMENTARY</span><div class="gotham-comment-line"></div></div>';
+    layout.insertBefore(panel,layout.firstChild);
+  }
+  const line=panel.querySelector(".gotham-comment-line");
+  if(line)line.textContent=message;
+  panel.hidden=false;
+  clearTimeout(gothamCommentTimer);
+  gothamCommentTimer=setTimeout(()=>{if(panel)panel.hidden=true;},4200);
+}
 const selectableBosses=[...bosses,teamBoss];
 
 selectableBosses.forEach(boss=>{
@@ -246,8 +271,20 @@ function makeMove(from,to,promotion,fromOnline=false){
     return;
   }
   if(isPathBlocked({from,to}))return;
+  const beforeMoveScore=evaluatePosition();
   const result=chessGame.move({from,to,promotion:promotion||"q"});
   if(!result)return;
+  if(result.color==="w" && !twoPlayerMode && !onlineMatch){
+    const afterMoveScore=evaluatePosition();
+    const evaluationDrop=beforeMoveScore-afterMoveScore;
+    if(evaluationDrop>=350){
+      gothamCommentary("Did you read the chess national rulebook?");
+    }else if(result.captured==="r"){
+      gothamCommentary("AND THEN HE SACRIFICES THE ROOOOK!!!");
+    }else if(result.captured){
+      gothamCommentary("That's a blunder or sacrifice?");
+    }
+  }
   if(result.color==="b")startCheatReloadsAfterOpponentMove();
   if(obstacleAt(to)==="spike"&&result.piece!=="k"){chessGame.remove(to);gameStatus.textContent="▲ SPIKE! "+result.piece.toUpperCase()+" removed."; }
   selectedSquare=null;
@@ -427,6 +464,9 @@ function scheduleBossMove(){
     const ranked=candidates.length?candidates:options;
     const choice=chooseAbilityMove(ranked,ability);
     const bossMove=chessGame.move({from:choice.from,to:choice.to,promotion:choice.promotion||"q"});
+    if(bossMove&&bossMove.color==="b"&&bossMove.captured==="q"){
+      gothamCommentary("Holy free piece.");
+    }
     if(bossMove&&obstacleAt(choice.to)==="spike"&&bossMove.piece!=="k")chessGame.remove(choice.to);
     showBossAbility(ability);
     botThinking=false;
@@ -454,6 +494,9 @@ function startMatch(){
   if(gameEyebrow)gameEyebrow.textContent=onlineMatch?"LIVE ONLINE MATCH":"BOSS BATTLE";
   const openingAbility=selectedBoss?(selectedBoss.name==="All Bosses Team Up"?"Combined Chaos":(bossAbilities[selectedBoss.name]?.name||"Standard Strategy")):"Standard Strategy";
   document.getElementById("game-subtitle").textContent=onlineMatch?"You are "+(onlineMatch.myColor==="w"?"White":"Black")+" · Opponent: "+onlineMatch.opponentName:twoPlayerMode?"Local two-player match":"Play White against "+(selectedBoss?selectedBoss.name:"the boss")+" · Ability: "+openingAbility;
+  const oldCommentary=document.getElementById("gotham-commentary");
+  if(oldCommentary)oldCommentary.remove();
+  clearTimeout(gothamCommentTimer);
   const oldNotice=document.getElementById("boss-ability-notice");
   if(oldNotice) oldNotice.remove();
   teamAbilityTurn=0;
