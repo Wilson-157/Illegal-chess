@@ -27,7 +27,7 @@
   const summaryAvatarImage = document.getElementById("account-summary-avatar-image");
   const summaryAvatarFallback = document.getElementById("account-summary-avatar-fallback");
   let authMode = "signup";
-  let savedDisplayName = "Player";
+  let savedDisplayName = "Player";\n  let developerNameLocked = false;
   const signOutButton = document.getElementById("google-signout");
   const saveNameButton = document.getElementById("save-display-name");
   const nameInput = document.getElementById("account-display-name");
