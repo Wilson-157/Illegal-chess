@@ -12,7 +12,7 @@ async function getState(matchId){
 }
 function sync(state){fire("illegal-chess-online-sync",state);}
 async function claimAchievement(state){
- if(state.status!=="completed"||achievementClaimedFor===state.match_id)return;
+ if(state.status!=="finished"||achievementClaimedFor===state.match_id)return;
  achievementClaimedFor=state.match_id;
  const {data,error}=await db.rpc("award_play_the_dev",{p_match_id:state.match_id});
  if(!error&&data===true)fire("illegal-chess-achievement-unlocked",{name:"PLAY THE DEV"});
@@ -61,7 +61,7 @@ async function submitMove(detail){
   if(error)throw new Error(error.message||"Move could not be sent.");
   if(data?.error)throw new Error(data.error);
   sync(data);
-  if(data.status==="completed")await claimAchievement(data);
+  if(data.status==="finished")await claimAchievement(data);
  }catch(error){
   fire("illegal-chess-online-move-error",{message:error.message||"Move rejected. Syncing board…"});
   await pollState();
