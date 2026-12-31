@@ -190,7 +190,7 @@
         document.getElementById("online-match-title").textContent = "THEY ACCEPTED!";
         document.getElementById("online-match-copy").textContent =
           outgoing.recipient_name + " accepted your invitation. Match ID: " + outgoing.match_id +
-          ". The invitation and acceptance flow is ready; synchronized online board moves are the next multiplayer step.";
+          ". Opening the live chess board…";
         busy = false;
         return;
       }
@@ -235,7 +235,7 @@
         document.getElementById("online-match-title").textContent = "INVITATION ACCEPTED";
         document.getElementById("online-match-copy").textContent =
           "You accepted " + opponent + "'s invitation. Match ID: " + (data || "created") +
-          ". Synchronized online board moves are the next multiplayer step.";
+          ". Opening the live chess board…";
       } else {
         setStatus("Invitation declined. You are still searching for another player…");
       }
