@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b16">
+  <title>Chess.com Authorization · ILLEGAL CHESS</title>
+  <link rel="icon" type="image/svg+xml" href="/illegal-chess-king.svg">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#090b16;color:#f4f0ff}
+    .oauth-result{width:min(560px,100%);padding:30px;border:1px solid #7654b7;border-radius:18px;background:linear-gradient(145deg,#17142b,#0d1020);box-shadow:0 20px 70px #0008;text-align:center}
+    .oauth-result h1{font-family:Orbitron,sans-serif;color:#d9c2ff;font-size:clamp(22px,5vw,32px)}
+    .oauth-result p{line-height:1.7;color:#c7c0d9}
+    .oauth-status{min-height:3em}
+    .oauth-back{display:inline-block;margin-top:14px}
+  </style>
+</head>
+<body>
+  <main class="oauth-result">
+    <div class="eyebrow">SECURE AUTHORIZATION RETURN</div>
+    <h1>CHESS.COM LINK</h1>
+    <p class="oauth-status" id="oauth-status" role="status" aria-live="polite">Completing authorization…</p>
+    <a class="button primary oauth-back" href="/">RETURN TO ILLEGAL CHESS</a>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/chesscom-callback.js"></script>
+</body>
+</html>
