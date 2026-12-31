@@ -52,15 +52,15 @@
           <option value="monthly">Monthly</option><option value="global" selected>Global · All-time</option>
         </select></label>
         <label>Category <select id="leaderboard-category">
-          <option value="coins">Coins earned</option><option value="boss_level">Highest boss defeated</option>
-          <option value="match_wins">Match wins</option><option value="boss_victories">Boss victories</option>
+          <option value="coins">Reward coins</option><option value="boss_level">Highest boss defeated</option>
+          <option value="match_wins">Boss battle wins</option><option value="boss_victories">Boss victories</option>
           <option value="puzzles_solved">Puzzles solved</option>
         </select></label>
         <button class="button secondary" id="leaderboard-refresh" type="button">↻ REFRESH</button>
       </div>
       <p class="leaderboard-status" id="leaderboard-status" role="status">Loading leaderboard…</p>
       <div class="leaderboard-list" id="leaderboard-list"></div>
-      <p class="recent-match-note">Rankings use verified achievement and reward events recorded from this update onward. Match-win rankings currently count verified boss-battle clears; online PvP results will be added when live board gameplay is available.</p>
+      <p class="recent-match-note">Rankings use verified boss and puzzle rewards recorded from this update onward. Reward coins include boss and puzzle rewards. Boss battle wins count first-time verified clears; online PvP results will be added when live board gameplay is available.</p>
     </div>
     <button class="button secondary back-home" id="leaderboard-back" type="button">← BACK HOME</button>`;
   main.appendChild(section);
